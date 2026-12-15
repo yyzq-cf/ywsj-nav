@@ -357,11 +357,6 @@
   const emptyReset = $("#empty-reset");
   if (emptyReset) emptyReset.addEventListener("click", () => setFilter("all"));
 
-  const mobileNav = $("[data-mobile-nav]");
-  if (mobileNav) mobileNav.addEventListener("click", () => {
-    const side = $("#sidebar");
-    if (side) side.scrollIntoView({ behavior: "smooth" });
-  });
   const scrollCats = $("[data-scroll-cats]");
   if (scrollCats) scrollCats.addEventListener("click", () => {
     const target = $("#cat-scroller") || $("#categories");
