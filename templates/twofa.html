@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}两步验证 - {{ settings.site_title }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo"><div class="auth-art">🔐</div></div>
+    <h1>两步验证</h1>
+    <p class="auth-sub">打开验证器 App，输入 6 位动态验证码；也可以使用备用码</p>
+    <form class="auth-form" method="post" action="/login/2fa">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label class="field"><span>验证码</span>
+        <input name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+               placeholder="000000" maxlength="12" required autofocus
+               style="letter-spacing:.3em;font-family:var(--mono);text-align:center;font-size:18px">
+      </label>
+      {% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+      <button class="btn btn-primary btn-block" type="submit">验证并登录</button>
+    </form>
+    <p class="auth-alt"><a href="/login">返回登录</a></p>
+  </div>
+</div>
+{% endblock %}

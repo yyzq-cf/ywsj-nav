@@ -1,0 +1,104 @@
+{% set page_title = '站点设置' %}
+{% extends "admin/base.html" %}
+{% block eyebrow %}Configuration{% endblock %}
+{% block heading %}站点设置{% endblock %}
+{% block top_actions %}
+<button class="btn primary" id="settings-save"><svg class="ic"><use href="/static/icons.svg#i-check"/></svg>保存全部</button>
+{% endblock %}
+{% block content %}
+<form id="settings-form" class="settings-layout">
+  <nav class="settings-nav" aria-label="设置分组">
+    <a href="#sec-basic" class="active">基础信息</a>
+    <a href="#sec-appearance">外观主题</a>
+    <a href="#sec-home">首页组件</a>
+    <a href="#sec-notice">公告与页脚</a>
+    <a href="#sec-search">搜索与 TVBox</a>
+    <a href="#sec-health">健康与通知</a>
+    <a href="#sec-security">登录安全</a>
+    <a href="#sec-advanced">高级代码</a>
+  </nav>
+
+  <div class="settings-panels">
+    <section class="panel" id="sec-basic">
+      <div class="panel-head"><div><h2>基础信息</h2><p>站点标题、副标题与地址</p></div></div>
+      <div class="form-grid">
+        <label class="field"><span>站点标题</span><input data-setting="site_title" value="{{ settings.site_title }}"></label>
+        <label class="field"><span>站点地址</span><input data-setting="site_url" value="{{ settings.site_url }}" placeholder="https://nav.example.com"></label>
+        <label class="field span-2"><span>副标题</span><input data-setting="site_subtitle" value="{{ settings.site_subtitle }}"></label>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-appearance">
+      <div class="panel-head"><div><h2>外观主题</h2><p>Logo、强调色与默认视图</p></div></div>
+      <div class="form-grid">
+        <label class="field"><span>站点 Logo</span><input data-setting="site_logo" value="{{ settings.site_logo }}"></label>
+        <label class="field"><span>Favicon</span><input data-setting="site_favicon" value="{{ settings.site_favicon }}"></label>
+        <label class="field"><span>强调色</span><input data-setting="accent" type="color" value="{{ settings.accent or '#6366f1' }}"></label>
+        <label class="field"><span>默认视图</span><select data-setting="default_view"><option value="grid" {% if settings.default_view == 'grid' %}selected{% endif %}>卡片网格</option><option value="list" {% if settings.default_view == 'list' %}selected{% endif %}>列表</option></select></label>
+        <label class="field"><span>默认排序</span><select data-setting="default_sort"><option value="default">默认排序</option><option value="clicks">点击最多</option><option value="name">名称</option><option value="newest">最新</option></select></label>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-home">
+      <div class="panel-head"><div><h2>首页组件</h2><p>控制首页展示哪些模块</p></div></div>
+      <div class="toggle-grid">
+        <label class="switch-row"><input type="checkbox" data-setting="stats_enabled" {% if settings.stats_enabled == '1' %}checked{% endif %}><span><strong>数据统计</strong><small>收录站点 / 分类 / 点击数</small></span></label>
+        <label class="switch-row"><input type="checkbox" data-setting="clock_enabled" {% if settings.clock_enabled == '1' %}checked{% endif %}><span><strong>本地时间</strong><small>时钟与农历日期</small></span></label>
+        <label class="switch-row"><input type="checkbox" data-setting="weather_enabled" {% if settings.weather_enabled == '1' %}checked{% endif %}><span><strong>天气卡片</strong><small>当前城市天气</small></span></label>
+        <label class="switch-row"><input type="checkbox" data-setting="slides_enabled" {% if settings.slides_enabled == '1' %}checked{% endif %}><span><strong>首页轮播</strong><small>推广位 / 公告图</small></span></label>
+        <label class="switch-row"><input type="checkbox" data-setting="live2d_enabled" {% if settings.live2d_enabled == '1' %}checked{% endif %}><span><strong>Live2D 看板娘</strong><small>右下角角色</small></span></label>
+      </div>
+      <div class="form-grid">
+        <label class="field"><span>天气城市</span><input data-setting="weather_city" value="{{ settings.weather_city }}"></label>
+        <label class="field"><span>天气纬度</span><input data-setting="weather_lat" value="{{ settings.weather_lat }}"></label>
+        <label class="field"><span>天气经度</span><input data-setting="weather_lon" value="{{ settings.weather_lon }}"></label>
+        <label class="field"><span>音乐嵌入</span><input data-setting="music_embed" value="{{ settings.music_embed }}"></label>
+        <label class="field span-2"><span>轮播数据 JSON</span><textarea data-setting="slides_json" rows="3">{{ settings.slides_json }}</textarea></label>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-notice">
+      <div class="panel-head"><div><h2>公告与页脚</h2><p>顶部公告条与全站页脚文案</p></div></div>
+      <div class="form-grid">
+        <label class="switch-row span-2"><input type="checkbox" data-setting="notice_enabled" {% if settings.notice_enabled == '1' %}checked{% endif %}><span><strong>显示公告条</strong><small>展示在导航栏下方</small></span></label>
+        <label class="field span-2"><span>公告内容</span><textarea data-setting="site_notice" rows="2">{{ settings.site_notice }}</textarea></label>
+        <label class="field span-2"><span>页脚文案</span><textarea data-setting="site_footer" rows="2">{{ settings.site_footer }}</textarea></label>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-search">
+      <div class="panel-head"><div><h2>搜索与 TVBox</h2><p>聚合搜索引擎与 TVBox 接口配置</p></div></div>
+      <label class="field"><span>搜索引擎 JSON</span><textarea data-setting="search_engines" rows="6">{{ engines|tojson(indent=2) }}</textarea><small>数组格式：name / url / icon，url 中用 {q} 占位关键词</small></label>
+      <label class="field"><span>TVBox JSON</span><textarea data-setting="tvbox_json" rows="4">{{ settings.tvbox_json }}</textarea></label>
+    </section>
+
+    <section class="panel" id="sec-health">
+      <div class="panel-head"><div><h2>健康检测与通知</h2><p>检测频率、超时和消息推送</p></div></div>
+      <div class="form-grid">
+        <label class="field"><span>检测间隔（分钟）</span><input data-setting="health_interval" type="number" min="10" value="{{ settings.health_interval }}"></label>
+        <label class="field"><span>请求超时（秒）</span><input data-setting="health_timeout" type="number" min="3" max="30" value="{{ settings.health_timeout }}"></label>
+        <label class="field"><span>并发数</span><input data-setting="health_workers" type="number" min="1" max="32" value="{{ settings.health_workers }}"></label>
+        <label class="field"><span>Telegram Chat ID</span><input data-setting="telegram_chat_id" value="{{ settings.telegram_chat_id }}"></label>
+        <label class="field span-2"><span>Telegram Bot Token</span><input data-setting="telegram_bot_token" value="{{ settings.telegram_bot_token }}" placeholder="123456:ABC..."></label>
+        <label class="field span-2"><span>Bark 推送地址</span><input data-setting="bark_url" value="{{ settings.bark_url }}"></label>
+      </div>
+      <button type="button" class="btn ghost" id="notify-test"><svg class="ic"><use href="/static/icons.svg#i-mail"/></svg>发送测试通知</button>
+    </section>
+
+    <section class="panel" id="sec-security">
+      <div class="panel-head"><div><h2>登录安全</h2><p>会话数量与登录失败锁定策略</p></div></div>
+      <div class="form-grid">
+        <label class="field"><span>最大同时会话</span><input data-setting="max_sessions" type="number" min="1" max="20" value="{{ settings.max_sessions }}"></label>
+        <label class="field"><span>失败次数上限</span><input data-setting="login_max_fail" type="number" min="3" max="20" value="{{ settings.login_max_fail }}"></label>
+        <label class="field"><span>锁定时长（分钟）</span><input data-setting="login_lock_minutes" type="number" min="1" max="1440" value="{{ settings.login_lock_minutes }}"></label>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-advanced">
+      <div class="panel-head"><div><h2>高级代码</h2><p>会原样注入页面，请只粘贴可信代码</p></div></div>
+      <label class="field"><span>Head 自定义代码</span><textarea data-setting="custom_head" rows="5" spellcheck="false">{{ settings.custom_head }}</textarea></label>
+      <label class="field"><span>Body 自定义代码</span><textarea data-setting="custom_body" rows="5" spellcheck="false">{{ settings.custom_body }}</textarea></label>
+    </section>
+  </div>
+</form>
+{% endblock %}

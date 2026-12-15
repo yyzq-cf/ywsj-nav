@@ -1,0 +1,97 @@
+name: Docker Multi-Arch Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+env:
+  IMAGE_NAME: ywsj/ywsj-nav
+  REGISTRY: docker.io
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute version tag
+        id: version
+        run: |
+          DATE=$(TZ='Asia/Shanghai' date +%Y%m%d)
+          TIME=$(TZ='Asia/Shanghai' date +%H%M)
+          TAG="v${DATE}-${TIME}"
+          echo "TAG=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG}" >> "$GITHUB_ENV"
+          echo "Computed version: ${TAG}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push amd64
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          build-args: |
+            APP_VERSION=${{ steps.version.outputs.TAG }}
+          tags: |
+            ${{ env.IMAGE_NAME }}:latest-amd64
+          platforms: linux/amd64
+
+      - name: Build and push arm64
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          build-args: |
+            APP_VERSION=${{ steps.version.outputs.TAG }}
+          tags: |
+            ${{ env.IMAGE_NAME }}:latest-arm64
+          platforms: linux/arm64
+
+      - name: Create manifest list
+        env:
+          TAG: ${{ steps.version.outputs.TAG }}
+        run: |
+          docker buildx imagetools create \
+            -t "${IMAGE_NAME}:latest" \
+            -t "${IMAGE_NAME}:${TAG}" \
+            "${IMAGE_NAME}:latest-amd64" \
+            "${IMAGE_NAME}:latest-arm64"
+
+      - name: Verify image version
+        env:
+          TAG: ${{ steps.version.outputs.TAG }}
+        run: |
+          docker pull "${IMAGE_NAME}:${TAG}" --platform linux/amd64 >/dev/null
+          BUILT=$(docker run --rm --platform linux/amd64 --entrypoint cat "${IMAGE_NAME}:${TAG}" /app/VERSION)
+          echo "image VERSION = ${BUILT}, release TAG = ${TAG}"
+          [ "${BUILT}" = "${TAG}" ] || { echo "::error::镜像版本号与 tag 不一致"; exit 1; }
+
+      - name: Create Git tag and Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.version.outputs.TAG }}"
+          git tag "$TAG" 2>/dev/null || true
+          git push origin "$TAG" 2>/dev/null || true
+          gh release create "$TAG" \
+            --title "$TAG" \
+            --generate-notes \
+            || echo "Release 创建失败或已存在"

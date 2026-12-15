@@ -1,0 +1,94 @@
+{% set nav = [
+  ('dashboard', '/admin/', 'i-grid', '概览'),
+  ('links', '/admin/links', 'i-link', '链接管理'),
+  ('categories', '/admin/categories', 'i-folder', '分类管理'),
+  ('health', '/admin/health', 'i-activity', '健康检测'),
+  ('import', '/admin/import', 'i-upload', '导入导出'),
+  ('settings', '/admin/settings', 'i-sort', '站点设置'),
+  ('security', '/admin/security', 'i-shield', '安全中心'),
+  ('api', '/admin/api-page', 'i-key', 'API 与分享'),
+  ('backup', '/admin/backup', 'i-database', '备份恢复')
+] %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ page_title }} · {{ settings.site_title or '有云导航' }} 管理后台</title>
+  <link rel="icon" href="{{ settings.site_favicon or '/static/favicon.svg' }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/admin.css?v={{ settings.app_version }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="admin-body" data-page="{{ page }}">
+  <div class="admin-shell">
+    <aside class="admin-side" id="admin-side">
+      <a class="admin-brand" href="/" target="_blank" rel="noopener">
+        <span class="admin-logo"><svg class="ic"><use href="/static/icons.svg#i-sparkle"/></svg></span>
+        <span><strong>{{ settings.site_title or '有云导航' }}</strong><small>管理控制台</small></span>
+      </a>
+      <nav class="admin-nav" aria-label="后台导航">
+        {% for key, href, icon, label in nav %}
+        <a class="admin-nav-link {% if page == key %}active{% endif %}" href="{{ href }}">
+          <svg class="ic"><use href="/static/icons.svg#{{ icon }}"/></svg><span>{{ label }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+      <div class="admin-side-foot">
+        <a class="admin-nav-link ghost" href="/" target="_blank" rel="noopener">
+          <svg class="ic"><use href="/static/icons.svg#i-external"/></svg><span>访问前台</span>
+        </a>
+        <a class="admin-nav-link ghost" href="/logout">
+          <svg class="ic"><use href="/static/icons.svg#i-logout"/></svg><span>退出登录</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="admin-frame">
+      <header class="admin-topbar">
+        <button class="icon-btn admin-menu-btn" id="admin-menu-btn" aria-label="打开菜单">
+          <svg class="ic"><use href="/static/icons.svg#i-menu"/></svg>
+        </button>
+        <div class="admin-heading">
+          <p class="admin-eyebrow">{% block eyebrow %}工作台{% endblock %}</p>
+          <h1>{% block heading %}{{ page_title }}{% endblock %}</h1>
+        </div>
+        <div class="admin-top-actions">
+          {% block top_actions %}{% endblock %}
+          <span class="admin-user"><span class="avatar">{{ user.username[0]|upper }}</span><span>{{ user.username }}</span></span>
+        </div>
+      </header>
+      <main class="admin-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <div class="admin-scrim" id="admin-scrim"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <div class="modal" id="confirm-modal" hidden>
+    <div class="modal-panel modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-head"><h2 id="confirm-title">确认操作</h2><button class="icon-btn" data-close="confirm-modal"><svg class="ic"><use href="/static/icons.svg#i-close"/></svg></button></div>
+      <p class="modal-desc" id="confirm-desc">此操作不可撤销。</p>
+      <div class="modal-foot"><button class="btn ghost" data-close="confirm-modal">取消</button><button class="btn danger" id="confirm-ok">确认删除</button></div>
+    </div>
+  </div>
+
+  {% block modals %}{% endblock %}
+
+  <script>
+    window.ADMIN = {
+      csrf: {{ csrf_token|tojson }},
+      page: {{ page|tojson }},
+      siteTitle: {{ (settings.site_title or '有云导航')|tojson }},
+      version: {{ (settings.app_version or 'dev')|tojson }}
+    };
+  </script>
+  {% block admin_data %}{% endblock %}
+  <script src="/static/js/admin.js?v={{ settings.app_version }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

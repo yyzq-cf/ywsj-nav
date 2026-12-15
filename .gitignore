@@ -1,0 +1,11 @@
+data/
+**/__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+.initial_password
+*.log
+.DS_Store
+seed_onenav.py

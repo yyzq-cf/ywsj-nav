@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-accent="{{ settings.accent or 'indigo' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{{ page_title or '' }}{{ settings.site_title or '有云导航' }}{% endblock %}</title>
+  <meta name="description" content="{{ settings.site_subtitle or '把常用站点收进一个好看的首页' }}">
+  <meta name="theme-color" content="#6366f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#070b16" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="{{ settings.site_favicon or '/static/favicon.svg' }}">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="stylesheet" href="/static/css/app.css?v={{ settings.app_version }}">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('nav-theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  {{ settings.custom_head|safe }}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <div class="bg-aura" aria-hidden="true">
+    <span class="aura a1"></span><span class="aura a2"></span><span class="aura a3"></span>
+    <span class="bg-grid"></span>
+  </div>
+
+  <header class="topbar" id="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="/" aria-label="{{ settings.site_title }}">
+        {% if settings.site_logo %}
+          <img class="brand-logo" src="{{ settings.site_logo }}" alt="">
+        {% else %}
+          <span class="brand-mark">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#bm)"/>
+              <path d="M10 19.5c0-1.6 1.2-2.8 2.8-2.8.3-2.4 2.3-4.2 4.8-4.2 2.1 0 3.9 1.3 4.5 3.2 1.5.1 2.7 1.4 2.7 3 0 1.7-1.3 3-3 3h-8.8a3 3 0 0 1-3-2.2Z" fill="#fff" opacity=".96"/>
+              <circle cx="21.2" cy="10.6" r="2.1" fill="#fff" opacity=".55"/>
+              <defs><linearGradient id="bm" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#6366f1"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+            </svg>
+          </span>
+        {% endif %}
+        <span class="brand-text">
+          <strong>{{ settings.site_title or '有云导航' }}</strong>
+          <small>{{ settings.site_subtitle or '' }}</small>
+        </span>
+      </a>
+
+      <nav class="topnav" aria-label="主导航">
+        <a href="/#categories" class="topnav-link">
+          <span class="topnav-ico tn-indigo"><svg class="ic"><use href="/static/icons.svg#i-grid"/></svg></span>
+          <span>分类</span>
+        </a>
+        <a href="/tvbox" class="topnav-link {% if page_title and 'TVBox' in page_title %}active{% endif %}">
+          <span class="topnav-ico tn-cyan"><svg class="ic"><use href="/static/icons.svg#i-monitor"/></svg></span>
+          <span>TVBox</span>
+        </a>
+        <a href="/about" class="topnav-link {% if page_title and '关于' in page_title %}active{% endif %}">
+          <span class="topnav-ico tn-violet"><svg class="ic"><use href="/static/icons.svg#i-sparkle"/></svg></span>
+          <span>关于</span>
+        </a>
+      </nav>
+
+      <div class="top-actions">
+        <button class="search-trigger" type="button" data-open-search aria-label="搜索">
+          <svg class="ic"><use href="/static/icons.svg#i-search"/></svg>
+          <span>搜索</span>
+          <kbd data-shortcut>⌘K</kbd>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="切换主题" title="切换明暗主题">
+          <svg class="ic ic-sun"><use href="/static/icons.svg#i-sun"/></svg>
+          <svg class="ic ic-moon"><use href="/static/icons.svg#i-moon"/></svg>
+        </button>
+        <a class="icon-btn hide-sm" href="https://github.com/yyzq-cf/ywsj-nav" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+          <svg class="ic"><use href="/static/icons.svg#i-github"/></svg>
+        </a>
+        {% if user %}
+          <a class="user-chip" href="/admin" title="进入后台">
+            <span class="avatar">{{ user.username[0]|upper }}</span>
+            <span class="user-name">{{ user.username }}</span>
+          </a>
+        {% else %}
+          <a class="btn btn-ghost hide-sm" href="/login">登录</a>
+        {% endif %}
+      </div>
+
+      <button class="icon-btn mobile-only" type="button" data-mobile-nav aria-label="菜单">
+        <svg class="ic"><use href="/static/icons.svg#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    {% if settings.notice_enabled == '1' and settings.site_notice %}
+    <div class="shell notice-shell">
+      <div class="notice-line notice-top" role="status">
+        <span class="notice-badge"><svg class="ic tiny"><use href="/static/icons.svg#i-sparkle"/></svg> 公告</span>
+        <div class="notice-viewport"><span>{{ settings.site_notice }}</span></div>
+        <button class="notice-close" type="button" aria-label="关闭公告"><svg class="ic tiny"><use href="/static/icons.svg#i-close"/></svg></button>
+      </div>
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark small">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="url(#bm2)"/><path d="M10 19.5c0-1.6 1.2-2.8 2.8-2.8.3-2.4 2.3-4.2 4.8-4.2 2.1 0 3.9 1.3 4.5 3.2 1.5.1 2.7 1.4 2.7 3 0 1.7-1.3 3-3 3h-8.8a3 3 0 0 1-3-2.2Z" fill="#fff" opacity=".95"/><defs><linearGradient id="bm2" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+        </span>
+        <div>
+          <strong>{{ settings.site_title or '有云导航' }}</strong>
+          <p>{{ settings.site_footer or '把常用站点收进一个好看的首页' }}</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="/tvbox">TVBox 接口</a>
+        <a href="/about">关于</a>
+        <a href="/admin">后台</a>
+        <a href="https://github.com/yyzq-cf/ywsj-nav" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <p class="footer-copy">© {{ current_year }} {{ settings.site_title or '有云导航' }} · Powered by Flask + SQLite</p>
+    </div>
+  </footer>
+
+  <nav class="mobile-nav mobile-only" aria-label="移动端导航">
+    <a href="/" class="mn-item {% if not page_title %}active{% endif %}"><svg class="ic"><use href="/static/icons.svg#i-home"/></svg><span>首页</span></a>
+    <button class="mn-item" type="button" data-open-search><svg class="ic"><use href="/static/icons.svg#i-search"/></svg><span>搜索</span></button>
+    <button class="mn-item" type="button" data-scroll-cats><svg class="ic"><use href="/static/icons.svg#i-grid"/></svg><span>分类</span></button>
+    <a href="{{ '/admin' if user else '/login' }}" class="mn-item"><svg class="ic"><use href="/static/icons.svg#{{ 'i-admin' if user else 'i-user' }}"/></svg><span>{{ '后台' if user else '登录' }}</span></a>
+  </nav>
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg class="ic"><use href="/static/icons.svg#i-chevron"/></svg>
+  </button>
+
+  <div class="cmdk" id="cmdk" hidden>
+    <div class="cmdk-backdrop" data-cmdk-close></div>
+    <div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="命令面板">
+      <div class="cmdk-input-wrap">
+        <svg class="ic"><use href="/static/icons.svg#i-search"/></svg>
+        <input id="cmdk-input" type="text" placeholder="搜索站点、分类或输入命令…" autocomplete="off" spellcheck="false">
+        <kbd>ESC</kbd>
+      </div>
+      <div class="cmdk-body" id="cmdk-body">
+        <div class="cmdk-hint">输入关键词搜索，或直接跳转分类</div>
+      </div>
+      <div class="cmdk-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+        <span><kbd>↵</kbd> 打开</span>
+        <span><kbd>⌘K</kbd> 关闭</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ctx-menu" id="ctx-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-ctx="open"><svg class="ic"><use href="/static/icons.svg#i-external"/></svg>打开</button>
+    {% if user and user.role == 'admin' %}
+    <button type="button" role="menuitem" data-ctx="edit"><svg class="ic"><use href="/static/icons.svg#i-edit"/></svg>编辑</button>
+    <button type="button" role="menuitem" class="danger" data-ctx="delete"><svg class="ic"><use href="/static/icons.svg#i-trash"/></svg>删除</button>
+    <div class="ctx-sep"></div>
+    {% endif %}
+    <button type="button" role="menuitem" data-ctx="qr"><svg class="ic"><use href="/static/icons.svg#i-grid"/></svg>二维码</button>
+    <button type="button" role="menuitem" data-ctx="copy"><svg class="ic"><use href="/static/icons.svg#i-copy"/></svg>复制链接</button>
+  </div>
+
+  <div class="modal" id="qr-modal" hidden>
+    <div class="modal-panel qr-panel" role="dialog" aria-modal="true" aria-label="链接二维码">
+      <button class="modal-x" type="button" data-modal-close aria-label="关闭"><svg class="ic"><use href="/static/icons.svg#i-close"/></svg></button>
+      <div class="qr-head"><span class="qr-badge">QR</span><div><strong id="qr-title">扫码打开</strong><small id="qr-host"></small></div></div>
+      <div class="qr-image" id="qr-image"></div>
+      <p class="qr-tip">用手机相机或微信扫一扫，即可在手机上打开这个站点。</p>
+      <button class="btn btn-ghost btn-block" type="button" id="qr-copy"><svg class="ic"><use href="/static/icons.svg#i-copy"/></svg>复制原始链接</button>
+    </div>
+  </div>
+
+  {% if user and user.role == 'admin' %}
+  <div class="modal" id="card-edit-modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-label="快速编辑链接">
+      <button class="modal-x" type="button" data-modal-close aria-label="关闭"><svg class="ic"><use href="/static/icons.svg#i-close"/></svg></button>
+      <h3 class="modal-title">快速编辑</h3>
+      <p class="modal-sub">修改后立即生效，更多选项请到<a href="/admin/links">链接管理</a>。</p>
+      <form id="card-edit-form" class="quick-form">
+        <input type="hidden" id="ce-id">
+        <label>名称<input type="text" id="ce-title" maxlength="200" required></label>
+        <label>链接<input type="url" id="ce-url" maxlength="2048" required></label>
+        <label>描述<textarea id="ce-desc" rows="2" maxlength="500"></textarea></label>
+        <label class="switch-row"><span>设为私有链接</span><input type="checkbox" id="ce-private"><i></i></label>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-modal-close>取消</button>
+          <button class="btn btn-primary" type="submit" id="ce-save">保存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script>
+    window.NAV = {
+      csrf: "{{ csrf_token }}",
+      loggedIn: {{ 'true' if user else 'false' }},
+      isAdmin: {{ 'true' if user and user.role == 'admin' else 'false' }},
+      siteTitle: {{ (settings.site_title or '有云导航')|tojson }},
+      engines: {{ (settings.search_engines or '[]')|safe }},
+      noticeEnabled: {{ 'true' if settings.notice_enabled == '1' else 'false' }},
+      defaultView: {{ (settings.default_view or 'grid')|tojson }},
+      defaultSort: {{ (settings.default_sort or 'default')|tojson }},
+      version: {{ (settings.app_version or 'dev')|tojson }}
+    };
+  </script>
+  <script src="/static/js/app.js?v={{ settings.app_version }}" defer></script>
+  {% block scripts %}{% endblock %}
+  {{ settings.custom_body|safe }}
+</body>
+</html>

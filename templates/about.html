@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}关于 - {{ settings.site_title }}{% endblock %}
+{% block content %}
+<section class="shell subpage">
+  <div class="page-head">
+    <div class="eyebrow" style="margin-bottom:12px"><span class="live-dot"></span> 关于本站</div>
+    <h1>把常用站点，收进一个首页</h1>
+    <p>{{ settings.site_subtitle or '一个干净、快速、好看的个人导航起始页。' }} 使用 Flask + SQLite 自研，开源在 GitHub。</p>
+  </div>
+
+  <div class="panel about-card">
+    <h3>这个站有什么</h3>
+    <p>分类导航、多引擎搜索、站点收藏、访问记录、命令面板、链接健康检测、标签筛选、后台管理、开放 API、PWA 安装，全部内置。</p>
+    <div class="about-grid">
+      <div class="panel about-card">
+        <div class="num">{{ stats.links if stats else 0 }}+</div>
+        <h3>收录站点</h3>
+        <p>持续整理常用工具与服务</p>
+      </div>
+      <div class="panel about-card">
+        <div class="num">{{ stats.categories if stats else 0 }}+</div>
+        <h3>分类合集</h3>
+        <p>覆盖 AI、云服务、工具、影视等</p>
+      </div>
+      <div class="panel about-card">
+        <div class="num">24h</div>
+        <h3>健康检测</h3>
+        <p>定期检测链接可用性并标注状态</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-grid" style="margin-top:16px">
+    <div class="panel about-card">
+      <h3>技术栈</h3>
+      <p>Flask 3 · SQLite (WAL) · Jinja2 · 原生 CSS/JS · Docker 多架构镜像</p>
+    </div>
+    <div class="panel about-card">
+      <h3>快捷键</h3>
+      <p><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> 命令面板 · <kbd>/</kbd> 聚焦搜索 · <kbd>Esc</kbd> 关闭</p>
+    </div>
+    <div class="panel about-card">
+      <h3>开源</h3>
+      <p><a href="https://github.com/yyzq-cf/ywsj-nav" target="_blank" rel="noopener" style="color:var(--brand)">github.com/yyzq-cf/ywsj-nav</a> · 欢迎 Star 与 Issue</p>
+    </div>
+  </div>
+
+  <div class="content-foot" style="margin-top:24px">
+    <span>{{ settings.site_footer or settings.site_title }}</span>
+    <span>版本 {{ settings.app_version or 'dev' }}</span>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% set page_title = '备份恢复' %}
+{% extends "admin/base.html" %}
+{% block eyebrow %}Data{% endblock %}
+{% block heading %}备份与恢复{% endblock %}
+{% block top_actions %}
+<a class="btn primary" href="/admin/api/backup-db"><svg class="ic"><use href="/static/icons.svg#i-download"/></svg>立即备份</a>
+{% endblock %}
+{% block content %}
+<section class="stat-grid">
+  <article class="stat-card"><span class="stat-icon violet"><svg class="ic"><use href="/static/icons.svg#i-folder"/></svg></span><div><p>分类</p><strong>{{ counts.categories }}</strong><small>可随时导出</small></div></article>
+  <article class="stat-card"><span class="stat-icon cyan"><svg class="ic"><use href="/static/icons.svg#i-link"/></svg></span><div><p>链接</p><strong>{{ counts.links }}</strong><small>含公开与私有</small></div></article>
+  <article class="stat-card"><span class="stat-icon green"><svg class="ic"><use href="/static/icons.svg#i-fire"/></svg></span><div><p>点击记录</p><strong>{{ '{:,}'.format(counts.clicks) }}</strong><small>完整保留</small></div></article>
+</section>
+
+<div class="two-col">
+  <section class="panel">
+    <div class="panel-head"><div><h2>数据库快照</h2><p>SQLite 单文件备份，包含全部数据</p></div></div>
+    <div class="backup-illu"><svg class="ic"><use href="/static/icons.svg#i-database"/></svg></div>
+    <p class="muted center">备份前会自动执行 WAL checkpoint，确保数据完整。</p>
+    <a class="btn primary block" href="/admin/api/backup-db"><svg class="ic"><use href="/static/icons.svg#i-download"/></svg>下载 nav.db3</a>
+    <div class="code-hint"><span>建议频率</span><code>每天自动备份，保留最近 7 份</code></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h2>恢复数据</h2><p>从备份文件恢复前请先下载当前快照</p></div></div>
+    <div class="notice-inline danger"><svg class="ic"><use href="/static/icons.svg#i-warn"/></svg><div><strong>恢复会覆盖现有数据</strong><p>为了避免误操作，恢复需要在服务器上执行，命令如下：</p></div></div>
+    <div class="code-block"><code>docker compose stop nav<br>cp nav-YYYYMMDD-HHMM.db3 data/nav.db3<br>docker compose start nav</code><button class="copy-btn" data-copy="docker compose stop nav
+cp nav-YYYYMMDD-HHMM.db3 data/nav.db3
+docker compose start nav">复制</button></div>
+    <p class="muted">如使用源码运行，把 <code>docker compose</code> 换成重启 Flask 进程即可。</p>
+  </section>
+
+  <section class="panel span-all">
+    <div class="panel-head"><div><h2>数据安全建议</h2><p>三层保护，避免意外丢失</p></div></div>
+    <div class="tip-grid">
+      <div class="tip"><span>01</span><strong>每日自动备份</strong><p>用 cron 执行 SQLite <code>.backup</code>，保存到独立磁盘。</p></div>
+      <div class="tip"><span>02</span><strong>异地保存</strong><p>通过 rclone 同步到对象存储或另一台 VPS。</p></div>
+      <div class="tip"><span>03</span><strong>变更前手动快照</strong><p>批量导入、升级版本前，先点一次「立即备份」。</p></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

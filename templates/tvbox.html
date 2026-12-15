@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}TVBox 接口 - {{ settings.site_title }}{% endblock %}
+{% block content %}
+<section class="shell subpage">
+  <div class="page-head">
+    <div class="eyebrow" style="margin-bottom:12px"><span class="live-dot"></span> 在线接口</div>
+    <h1>TVBox 接口</h1>
+    <p>常用影视接口地址汇总。点击「复制」填入 TVBox 配置，点击「检测」可测试接口是否可访问。</p>
+  </div>
+  {% if items %}
+  <div class="panel">
+    <div class="tv-list" id="tv-list">
+      {% for item in items %}
+      <div class="tv-item">
+        <span class="cat-ico c-{{ ['indigo','violet','cyan','emerald','amber','rose','blue','teal'][loop.index0 % 8] }}">📺</span>
+        <div class="tv-main">
+          <div class="tv-name">{{ item.name or ('接口 ' ~ loop.index) }}</div>
+          <div class="tv-url">{{ item.url }}</div>
+        </div>
+        <span class="tv-status" data-status>未检测</span>
+        <div class="tv-actions">
+          <button class="btn btn-ghost tv-check" type="button" data-url="{{ item.url }}">检测</button>
+          <button class="btn btn-primary tv-copy" type="button" data-url="{{ item.url }}">复制</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-art">📺</div>
+    <h3>还没有配置接口</h3>
+    <p>登录后台，在「站点设置 → TVBox 接口」里添加 JSON 列表即可。</p>
+    <a class="btn btn-primary" href="/admin/settings">去配置</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.querySelectorAll(".tv-copy").forEach(function (btn) {
+    btn.addEventListener("click", async function () {
+      var url = btn.dataset.url;
+      try {
+        await navigator.clipboard.writeText(url);
+        window.navToast && window.navToast("接口地址已复制");
+      } catch (e) {
+        var ta = document.createElement("textarea");
+        ta.value = url; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); ta.remove();
+        window.navToast && window.navToast("接口地址已复制");
+      }
+    });
+  });
+  document.querySelectorAll(".tv-check").forEach(function (btn) {
+    btn.addEventListener("click", async function () {
+      var item = btn.closest(".tv-item");
+      var status = item.querySelector("[data-status]");
+      btn.disabled = true;
+      status.textContent = "检测中…";
+      status.className = "tv-status";
+      try {
+        var resp = await fetch("/api/public/check?url=" + encodeURIComponent(btn.dataset.url));
+        var data = await resp.json();
+        var ok = data.status === "ok";
+        status.textContent = (data.label || data.status) + (data.ms ? " · " + data.ms + "ms" : "");
+        status.className = "tv-status " + (ok ? "ok" : "bad");
+      } catch (e) {
+        status.textContent = "检测失败"; status.className = "tv-status bad";
+      } finally { btn.disabled = false; }
+    });
+  });
+</script>
+{% endblock %}

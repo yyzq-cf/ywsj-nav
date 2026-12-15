@@ -1,0 +1,41 @@
+{% set page_title = '健康检测' %}
+{% extends "admin/base.html" %}
+{% block eyebrow %}Operations{% endblock %}
+{% block heading %}链接健康检测{% endblock %}
+{% block top_actions %}
+<button class="btn primary" id="health-run"><svg class="ic"><use href="/static/icons.svg#i-refresh"/></svg>立即检测</button>
+{% endblock %}
+{% block content %}
+<section class="stat-grid health-stats">
+  {% for key, label in status_labels.items() %}
+  <article class="stat-card compact">
+    <span class="stat-icon {% if key == 'ok' %}green{% elif key in ('dead','error') %}red{% elif key == 'unknown' %}slate{% else %}amber{% endif %}"><svg class="ic"><use href="/static/icons.svg#{% if key == 'ok' %}i-check{% elif key == 'unknown' %}i-clock{% else %}i-warn{% endif %}"/></svg></span>
+    <div><p>{{ label }}</p><strong id="hc-{{ key }}">{{ counts.get(key, 0) }}</strong><small>{{ ((counts.get(key, 0) / total) * 100)|round(0)|int }}% 占比</small></div>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <div class="panel-head"><div><h2>异常链接</h2><p>最近一次检测中无法正常访问的站点，最多展示 300 条</p></div><span class="pill" id="health-last">等待检测…</span></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>站点</th><th>分类</th><th>状态</th><th>状态码</th><th>耗时</th><th>检测时间</th><th class="actions-col">操作</th></tr></thead>
+      <tbody>
+      {% for l in problems %}
+        <tr>
+          <td><div class="cell-title"><span class="mini-icon">{{ l.title[0]|upper }}</span><div><strong>{{ l.title }}</strong><small>{{ l.url|host }}</small></div></div></td>
+          <td><span class="tag">{{ l.category_name }}</span></td>
+          <td><span class="status-badge status-{{ l.status }}">{{ status_labels.get(l.status, l.status) }}</span></td>
+          <td class="num">{{ l.http_code or '—' }}</td>
+          <td class="num">{{ l.response_time or 0 }} ms</td>
+          <td class="muted">{{ l.checked_at|fmttime }}</td>
+          <td class="actions-col"><a class="btn ghost sm" href="{{ l.url }}" target="_blank" rel="noopener"><svg class="ic"><use href="/static/icons.svg#i-external"/></svg>访问</a><button class="btn ghost sm" data-recheck="{{ l.id }}"><svg class="ic"><use href="/static/icons.svg#i-refresh"/></svg>复检</button></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="empty">没有异常链接，状态良好 🎉</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

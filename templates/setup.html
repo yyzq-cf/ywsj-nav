@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}初始化 - {{ settings.site_title }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card setup-card">
+    <div class="auth-logo"><div class="auth-art">云</div></div>
+    <h1>初始化你的导航站</h1>
+    <p class="auth-sub">首次运行，创建一个管理员账号开始使用</p>
+    <form class="auth-form" method="post" action="/setup">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label class="field"><span>用户名</span>
+        <input name="username" type="text" minlength="2" maxlength="32" autocomplete="username" required autofocus>
+      </label>
+      <label class="field"><span>邮箱（可选）</span>
+        <input name="email" type="email" autocomplete="email">
+      </label>
+      <label class="field"><span>密码</span>
+        <input name="password" type="password" minlength="8" autocomplete="new-password" required>
+      </label>
+      <label class="field"><span>确认密码</span>
+        <input name="confirm" type="password" minlength="8" autocomplete="new-password" required>
+      </label>
+      <div class="seed-picker">
+        <span class="seed-label">初始内容</span>
+        <label class="seed-option">
+          <input type="radio" name="seed_mode" value="blank" checked>
+          <span class="seed-dot"></span>
+          <span class="seed-copy"><strong>空白站点</strong><small>保留一个默认分类，从零开始添加</small></span>
+        </label>
+        <label class="seed-option">
+          <input type="radio" name="seed_mode" value="common">
+          <span class="seed-dot"></span>
+          <span class="seed-copy"><strong>内置常用公开网址</strong><small>放入 8 个分类、41 个知名公开站点，可自由编辑删除</small></span>
+        </label>
+      </div>
+      {% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+      <button class="btn btn-primary btn-block" type="submit">创建并进入后台</button>
+    </form>
+    <p class="form-note" style="margin-top:14px">账号保存在本地 SQLite，密码使用 scrypt 哈希；不会读取环境变量里的默认密码。之后可在「安全中心」开启两步验证。</p>
+  </div>
+</div>
+{% endblock %}

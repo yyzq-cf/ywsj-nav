@@ -1,0 +1,54 @@
+{% set page_title = 'API 与分享' %}
+{% extends "admin/base.html" %}
+{% block eyebrow %}Integrations{% endblock %}
+{% block heading %}API 与分享{% endblock %}
+{% block content %}
+<div class="two-col">
+  <section class="panel">
+    <div class="panel-head"><div><h2>API 令牌</h2><p>用于脚本、TVBox 或第三方客户端读取公开链接</p></div><button class="btn primary sm" id="token-add"><svg class="ic"><use href="/static/icons.svg#i-plus"/></svg>创建令牌</button></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>名称</th><th>前缀</th><th>创建时间</th><th class="actions-col">操作</th></tr></thead>
+        <tbody>
+        {% for t in tokens %}
+          <tr><td><strong>{{ t.name }}</strong></td><td><code>{{ t.prefix }}…</code></td><td class="muted">{{ (t.created_at or '')[:16] }}</td><td class="actions-col"><button class="btn ghost sm danger" data-token-del="{{ t.id }}"><svg class="ic"><use href="/static/icons.svg#i-trash"/></svg>删除</button></td></tr>
+        {% else %}
+          <tr><td colspan="4" class="empty">还没有 API 令牌</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="code-hint"><span>公开 API</span><code>GET /api/public/links?token=YOUR_TOKEN</code><button class="copy-btn" data-copy="GET /api/public/links?token=YOUR_TOKEN">复制</button></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h2>创建分享链接</h2><p>把全部或某个分类以只读方式分享给朋友</p></div></div>
+    <form id="share-form" class="form-grid">
+      <label class="field span-2"><span>分享范围</span><select name="category_id" id="share-category"><option value="0">全部分类</option></select></label>
+      <label class="field span-2"><span>有效期</span><select name="days"><option value="0">永久有效</option><option value="1">1 天</option><option value="7" selected>7 天</option><option value="30">30 天</option></select></label>
+      <div class="span-2"><button class="btn primary" type="submit"><svg class="ic"><use href="/static/icons.svg#i-share"/></svg>生成分享链接</button></div>
+    </form>
+    <div class="share-result" id="share-result" hidden>
+      <span>分享链接</span>
+      <div class="copy-row"><input id="share-url" readonly><button class="btn ghost" id="share-copy">复制</button></div>
+    </div>
+    <div class="notice-inline"><svg class="ic"><use href="/static/icons.svg#i-shield"/></svg><div><strong>权限说明</strong><p>分享页始终以游客视角渲染，不会暴露任何私有链接。</p></div></div>
+  </section>
+</div>
+{% endblock %}
+{% block modals %}
+<div class="modal" id="token-modal" hidden>
+  <div class="modal-panel modal-sm" role="dialog" aria-modal="true">
+    <div class="modal-head"><div><h2>创建 API 令牌</h2><p>令牌只显示一次，请立即保存</p></div><button class="icon-btn" data-close="token-modal"><svg class="ic"><use href="/static/icons.svg#i-close"/></svg></button></div>
+    <div id="token-create-step">
+      <label class="field"><span>令牌名称</span><input id="token-name" placeholder="例如：TVBox 客厅"></label>
+      <div class="modal-foot"><button class="btn ghost" data-close="token-modal">取消</button><button class="btn primary" id="token-create">创建</button></div>
+    </div>
+    <div id="token-result-step" hidden>
+      <div class="token-box"><code id="token-value"></code><button class="copy-btn" id="token-copy">复制</button></div>
+      <p class="muted">请把令牌保存到安全位置，关闭后无法再次查看。</p>
+      <div class="modal-foot"><button class="btn primary" data-close="token-modal">我已保存</button></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

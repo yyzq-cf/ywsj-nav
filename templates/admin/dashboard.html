@@ -1,0 +1,105 @@
+{% set page_title = '概览' %}
+{% extends "admin/base.html" %}
+{% block eyebrow %}Dashboard{% endblock %}
+{% block heading %}运营概览{% endblock %}
+{% block top_actions %}
+<a class="btn primary" href="/admin/links"><svg class="ic"><use href="/static/icons.svg#i-plus"/></svg>新增链接</a>
+{% endblock %}
+{% block content %}
+<section class="stat-grid">
+  <article class="stat-card">
+    <span class="stat-icon violet"><svg class="ic"><use href="/static/icons.svg#i-link"/></svg></span>
+    <div><p>收录站点</p><strong>{{ '{:,}'.format(stats.links) }}</strong><small>{{ stats.categories }} 个分类</small></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon cyan"><svg class="ic"><use href="/static/icons.svg#i-fire"/></svg></span>
+    <div><p>累计点击</p><strong>{{ '{:,}'.format(stats.clicks) }}</strong><small>昨日 {{ '{:,}'.format(stats.today) }} 次</small></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon green"><svg class="ic"><use href="/static/icons.svg#i-check"/></svg></span>
+    <div><p>健康链接</p><strong>{{ '{:,}'.format(stats.healthy) }}</strong><small>{{ ((stats.healthy / health_total) * 100)|round(0)|int }}% 可用率</small></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon amber"><svg class="ic"><use href="/static/icons.svg#i-warn"/></svg></span>
+    <div><p>待处理异常</p><strong>{{ '{:,}'.format(stats.dead) }}</strong><small>建议前往健康检测</small></div>
+  </article>
+</section>
+
+<div class="dash-grid">
+  <section class="panel span-2">
+    <div class="panel-head"><div><h2>近 14 天点击趋势</h2><p>按天统计的链接跳转次数</p></div><span class="pill">{{ '{:,}'.format(trend|sum(attribute='n')) }} 次</span></div>
+    <div class="chart-bars" aria-label="点击趋势">
+      {% for t in trend %}
+      <div class="chart-col" title="{{ t.day }} · {{ t.n }} 次">
+        <span class="chart-bar" style="height: {{ ((t.n / trend_max) * 100)|round(1) }}%"></span>
+        <small>{{ t.day }}</small>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h2>链接健康度</h2><p>自动检测结果分布</p></div><a class="text-link" href="/admin/health">详情</a></div>
+    <div class="health-donut" style="--ok: {{ ((stats.health.get('ok', 0) / health_total) * 100)|round(1) }}%">
+      <div class="donut-center"><strong>{{ ((stats.health.get('ok', 0) / health_total) * 100)|round(0)|int }}%</strong><small>正常</small></div>
+    </div>
+    <ul class="legend-list">
+      {% for key, label in status_labels.items() %}
+      <li><i class="dot status-{{ key }}"></i><span>{{ label }}</span><strong>{{ stats.health.get(key, 0) }}</strong></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="panel span-2">
+    <div class="panel-head"><div><h2>热门链接</h2><p>累计点击最高的站点</p></div><a class="text-link" href="/admin/links">管理全部</a></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>站点</th><th>分类</th><th class="num">点击</th></tr></thead>
+        <tbody>
+        {% for l in top_links %}
+          <tr><td><div class="cell-title"><span class="mini-icon">{{ l.title[0]|upper }}</span><div><strong>{{ l.title }}</strong><small>{{ l.url|host }}</small></div></div></td><td><span class="tag">{{ l.category_name }}</span></td><td class="num">{{ '{:,}'.format(l.clicks) }}</td></tr>
+        {% else %}
+          <tr><td colspan="3" class="empty">暂无数据</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h2>分类分布</h2><p>站点数量 Top 6</p></div></div>
+    <div class="dist-list">
+      {% for c in cat_dist %}
+      <div class="dist-row"><span>{{ c.icon or '📁' }} {{ c.name }}</span><div class="dist-track"><i style="width: {{ ((c.n / cat_total) * 100)|round(1) }}%"></i></div><strong>{{ c.n }}</strong></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h2>最近点击</h2><p>实时访问记录</p></div></div>
+    <ul class="timeline-list">
+      {% for r in recent %}
+      <li><span class="timeline-dot"></span><div><strong>{{ r.title }}</strong><small>{{ r.url|host }} · {{ r.ts|fmttime }}</small></div></li>
+      {% else %}
+      <li class="empty">暂无点击记录</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="panel span-3">
+    <div class="panel-head"><div><h2>操作审计</h2><p>最近的管理操作</p></div></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>操作</th><th>详情</th><th>时间</th></tr></thead>
+        <tbody>
+        {% for a in audits %}
+          <tr><td><code>{{ a.action }}</code></td><td class="muted">{{ a.detail or '—' }}</td><td class="muted">{{ a.ts|fmttime }}</td></tr>
+        {% else %}
+          <tr><td colspan="3" class="empty">暂无审计记录</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

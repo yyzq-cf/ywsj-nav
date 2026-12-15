@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+{% macro link_card(link, index) %}
+<article class="link-card" data-id="{{ link.id }}" data-cat="{{ link.category_id }}"
+         data-title="{{ link.title }}" data-desc="{{ link.description }}"
+         data-url="{{ link.url }}" data-host="{{ link.host }}"
+         data-tags="{{ link.tag_list|join(',') }}" data-clicks="{{ link.clicks }}"
+         data-sort="{{ link.sort }}"
+         data-status="{{ link.status }}" data-private="{{ link.is_private }}"
+         style="--i:{{ loop.index0 if loop is defined else index }}">
+  <a class="card-main" href="/go/{{ link.id }}" target="_blank" rel="noopener">
+    <span class="card-icon">
+      <span class="icon-letter">{{ link.letter }}</span>
+      <img src="/favicon/{{ link.id }}" alt="" loading="lazy" decoding="async"
+           onerror="this.remove()">
+    </span>
+    <span class="card-body">
+      <span class="card-title">
+        <span class="card-name">{{ link.title }}</span>
+        {% if link.is_private %}<svg class="ic tiny lock" title="私有链接"><use href="/static/icons.svg#i-lock"/></svg>{% endif %}
+      </span>
+      <span class="card-desc">{{ link.description or link.host }}</span>
+      <span class="card-foot">
+        <span class="card-host">{{ link.host }}</span>
+        {% if link.tag_list %}
+          <span class="card-tags">
+            {% for tag in link.tag_list[:2] %}<span class="tag">#{{ tag }}</span>{% endfor %}
+          </span>
+        {% endif %}
+        <span class="status-dot s-{{ link.status }}" title="{{ link.status_label }}{% if link.response_time %} · {{ link.response_time }}ms{% endif %}"></span>
+      </span>
+    </span>
+    <svg class="ic card-go"><use href="/static/icons.svg#i-arrow"/></svg>
+  </a>
+  <button class="fav-btn" type="button" data-fav="{{ link.id }}" aria-label="收藏">
+    <svg class="ic fav-line"><use href="/static/icons.svg#i-star"/></svg>
+    <svg class="ic fav-full"><use href="/static/icons.svg#i-star-fill"/></svg>
+  </button>
+</article>
+{% endmacro %}
+
+{% block content %}
+<section class="hero">
+  <div class="shell hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow">
+        <span class="live-dot"></span>
+        <span>{{ stats.links }} 个站点 · {{ stats.categories }} 个分类 · 持续更新</span>
+      </div>
+      <h1>把常用站点<br><span class="grad-text">收进一个首页</span></h1>
+      <p class="hero-sub">{{ settings.site_subtitle or '干净、快速、好看的个人导航起始页' }}</p>
+      <div class="hero-stats">
+        <div class="hs"><strong>{{ stats.links }}</strong><span>收录站点</span></div>
+        <div class="hs"><strong>{{ stats.categories }}</strong><span>分类合集</span></div>
+        <div class="hs"><strong>{{ '%.1f'|format(stats.clicks / 10000) }}<em>万</em></strong><span>累计点击</span></div>
+        <div class="hs"><strong>{{ stats.healthy }}</strong><span>健康链接</span></div>
+      </div>
+    </div>
+
+    <div class="hero-side">
+      <div class="glass-card clock-card">
+        <div class="clock-top">
+          <span class="chip"><svg class="ic tiny"><use href="/static/icons.svg#i-clock"/></svg> 本地时间</span>
+          <span class="clock-date" id="clock-date">--</span>
+        </div>
+        <div class="clock-time" id="clock-time"><span id="clock-hm">--:--</span><span class="clock-sec" id="clock-sec">:--</span></div>
+        <div class="clock-meta">
+          <span id="clock-week">--</span>
+          <span class="dot-sep"></span>
+          <span id="clock-lunar">农历</span>
+        </div>
+        <div class="clock-glow"></div>
+      </div>
+      {% if settings.weather_enabled == '1' %}
+      <div class="glass-card weather-card" id="weather-card" data-lat="{{ settings.weather_lat }}"
+           data-lon="{{ settings.weather_lon }}" data-city="{{ settings.weather_city }}">
+        <div class="weather-head">
+          <span class="chip"><svg class="ic tiny"><use href="/static/icons.svg#i-weather"/></svg> {{ settings.weather_city or '天气' }}</span>
+          <span class="weather-desc" id="weather-desc">加载中</span>
+        </div>
+        <div class="weather-main">
+          <span class="weather-icon" id="weather-icon">🌤️</span>
+          <span class="weather-temp"><strong id="weather-temp">--</strong><em>°</em></span>
+          <span class="weather-range" id="weather-range"></span>
+        </div>
+        <div class="weather-days" id="weather-days"></div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="shell search-shell">
+    <form class="search-form" id="search-form" role="search" autocomplete="off">
+      <div class="search-box">
+        <svg class="ic search-ic"><use href="/static/icons.svg#i-search"/></svg>
+        <input id="search-input" type="search" name="q" placeholder="搜索站点，或输入关键词搜索全网…"
+               autocomplete="off" spellcheck="false" aria-label="搜索">
+        <div class="engine-picker" id="engine-picker">
+          <button class="engine-current" type="button" data-engine-toggle>
+            <span class="engine-dot"></span>
+            <span id="engine-name">{{ engines[0].name if engines else '百度' }}</span>
+            <svg class="ic tiny"><use href="/static/icons.svg#i-chevron"/></svg>
+          </button>
+          <div class="engine-menu" id="engine-menu" hidden>
+            {% for engine in engines %}
+              <button type="button" class="engine-opt" data-engine="{{ engine.url }}" data-name="{{ engine.name }}">
+                <span>{{ engine.name }}</span>
+                {% if loop.first %}<svg class="ic tiny"><use href="/static/icons.svg#i-check"/></svg>{% endif %}
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+        <button class="search-submit" type="submit">搜索</button>
+      </div>
+      <div class="search-results" id="search-results" hidden></div>
+      <div class="quick-row">
+        <span class="quick-label">试试</span>
+        <button type="button" class="quick" data-quick="Docker">Docker</button>
+        <button type="button" class="quick" data-quick="VPS">VPS</button>
+        <button type="button" class="quick" data-quick="AI">AI</button>
+        <button type="button" class="quick" data-quick="图床">图床</button>
+        <button type="button" class="quick" data-quick="影视">影视</button>
+        <span class="quick-tip"><kbd>/</kbd> 聚焦搜索 <kbd>⌘K</kbd> 命令面板</span>
+      </div>
+    </form>
+  </div>
+</section>
+
+{% if slides %}
+<section class="shell promo-section">
+  <div class="section-head">
+    <h2 class="section-title"><span class="spark"></span> 精选推荐</h2>
+    <span class="section-note">滚动查看</span>
+  </div>
+  <div class="promo-track">
+    {% for slide in slides %}
+    <a class="promo" href="{{ slide.link }}" target="_blank" rel="noopener nofollow sponsored">
+      <img src="{{ slide.image }}" alt="" loading="lazy" onerror="this.parentNode.classList.add('no-img');this.remove()">
+      <span class="promo-shade"></span>
+      <span class="promo-body">
+        <strong>{{ slide.title }}</strong>
+        {% if slide.subtitle %}<small>{{ slide.subtitle }}</small>{% endif %}
+      </span>
+      <span class="promo-arrow"><svg class="ic"><use href="/static/icons.svg#i-arrow"/></svg></span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="shell layout" id="categories">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-card">
+      <div class="side-quick">
+        <button type="button" class="side-link active" data-filter="all">
+          <span class="side-ico side-ico-all"><svg class="ic"><use href="/static/icons.svg#i-grid"/></svg></span>
+          <span>全部站点</span><em>{{ stats.links }}</em>
+        </button>
+        <button type="button" class="side-link" data-filter="fav">
+          <span class="side-ico side-ico-fav"><svg class="ic"><use href="/static/icons.svg#i-star"/></svg></span>
+          <span>我的收藏</span><em id="fav-count">0</em>
+        </button>
+        <button type="button" class="side-link" data-filter="recent">
+          <span class="side-ico side-ico-recent"><svg class="ic"><use href="/static/icons.svg#i-clock"/></svg></span>
+          <span>最近访问</span>
+        </button>
+      </div>
+      <div class="side-divider"><span>全部分类</span></div>
+      <div class="side-cats" id="side-cats">
+        {% for cat in categories %}
+        <button type="button" class="side-link side-cat" data-filter="cat" data-cat="{{ cat.id }}">
+          <span class="cat-ico c-{{ cat.color }}">{{ cat.icon }}</span>
+          <span class="cat-name">{{ cat.name }}</span>
+          <em>{{ cat.count }}</em>
+        </button>
+        {% endfor %}
+      </div>
+      <div class="side-foot">
+        {% if user %}
+          <a class="btn btn-primary btn-block" href="/admin/links"><svg class="ic"><use href="/static/icons.svg#i-plus"/></svg> 添加站点</a>
+        {% else %}
+          <div class="side-tip"><svg class="ic tiny"><use href="/static/icons.svg#i-lock"/></svg> 登录后管理站点</div>
+          <a class="btn btn-ghost btn-block" href="/login">登录后台</a>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
+
+  <section class="content" id="content">
+    <div class="cat-scroller mobile-only" id="cat-scroller">
+      <button type="button" class="cat-chip active" data-filter="all">全部</button>
+      <button type="button" class="cat-chip" data-filter="fav">收藏</button>
+      {% for cat in categories %}
+      <button type="button" class="cat-chip" data-filter="cat" data-cat="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <h2 class="current-title" id="current-title">全部站点</h2>
+        <span class="current-count" id="current-count">{{ stats.links }} 个站点</span>
+        <button class="clear-filter" id="clear-filter" type="button" hidden>清除筛选 <svg class="ic tiny"><use href="/static/icons.svg#i-close"/></svg></button>
+      </div>
+      <div class="toolbar-right">
+        <div class="sort-picker">
+          <button class="tool-btn" type="button" id="sort-toggle">
+            <svg class="ic"><use href="/static/icons.svg#i-sort"/></svg>
+            <span id="sort-label">默认排序</span>
+            <svg class="ic tiny"><use href="/static/icons.svg#i-chevron"/></svg>
+          </button>
+          <div class="sort-menu" id="sort-menu" hidden>
+            <button type="button" data-sort="default" class="active">默认排序</button>
+            <button type="button" data-sort="hot">最热门</button>
+            <button type="button" data-sort="new">最新添加</button>
+            <button type="button" data-sort="name">名称 A-Z</button>
+          </div>
+        </div>
+        <div class="view-switch" role="group" aria-label="视图">
+          <button type="button" class="view-btn active" data-view="grid" title="卡片视图"><svg class="ic"><use href="/static/icons.svg#i-grid"/></svg></button>
+          <button type="button" class="view-btn" data-view="list" title="列表视图"><svg class="ic"><use href="/static/icons.svg#i-list"/></svg></button>
+          <button type="button" class="view-btn" data-view="compact" title="紧凑视图"><svg class="ic"><use href="/static/icons.svg#i-rows"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    {% if stats.links == 0 %}
+    <div class="empty-state empty-onboarding" id="empty-state">
+      <div class="empty-art">✨</div>
+      <h3>你的导航站还是空的</h3>
+      <p>{% if user %}从后台添加第一个站点，或导入浏览器书签开始搭建。{% else %}这是一个全新的导航站，登录管理员后台即可添加自己的站点。{% endif %}</p>
+      <div class="empty-actions">
+        {% if user %}
+        <a class="btn btn-primary" href="/admin/links"><svg class="ic"><use href="/static/icons.svg#i-plus"/></svg> 添加第一个站点</a>
+        {% else %}
+        <a class="btn btn-primary" href="/login">登录后台</a>
+        <a class="btn btn-ghost" href="/about">了解功能</a>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state" id="empty-state" hidden>
+      <div class="empty-art">🔍</div>
+      <h3>没有匹配的站点</h3>
+      <p>换个关键词，或清除筛选条件试试</p>
+      <button class="btn btn-primary" type="button" id="empty-reset">查看全部</button>
+    </div>
+    {% endif %}
+
+    <div id="link-sections">
+      {% for cat in categories %}
+        {% if grouped.get(cat.id) %}
+        <section class="cat-block" data-block-cat="{{ cat.id }}" data-cat-sort="{{ cat.sort }}" id="cat-{{ cat.id }}">
+          <div class="cat-head">
+            <h2 class="cat-title">
+              <span class="cat-ico c-{{ cat.color }}">{{ cat.icon }}</span>
+              <span>{{ cat.name }}</span>
+              <em>{{ grouped[cat.id]|length }}</em>
+            </h2>
+            {% if cat.description %}<p class="cat-desc">{{ cat.description }}</p>{% endif %}
+            {% if cat.is_private %}<span class="private-badge"><svg class="ic tiny"><use href="/static/icons.svg#i-lock"/></svg> 私有</span>{% endif %}
+          </div>
+          <div class="link-grid">
+            {% for link in grouped[cat.id] %}{{ link_card(link, loop.index0) }}{% endfor %}
+          </div>
+          {% if grouped[cat.id]|length > 8 %}
+          <button class="cat-toggle" type="button" data-cat-toggle="{{ cat.id }}">
+            <span>展开全部 {{ grouped[cat.id]|length }} 个站点</span>
+            <svg class="ic tiny"><use href="/static/icons.svg#i-chevron"/></svg>
+          </button>
+          {% endif %}
+        </section>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="load-more-wrap" id="load-more-wrap" hidden>
+      <button class="btn btn-ghost" id="load-more" type="button">显示更多站点</button>
+    </div>
+
+    <div class="content-foot">
+      <span>共 {{ stats.links }} 个站点 · {{ stats.categories }} 个分类</span>
+      <span>最近检测覆盖 {{ stats.checked }} 个链接</span>
+    </div>
+  </section>
+</div>
+
+{% if user %}
+<button class="fab" type="button" id="fab-add" data-add-link title="添加站点">
+  <svg class="ic"><use href="/static/icons.svg#i-plus"/></svg>
+  <span>添加站点</span>
+</button>
+{% endif %}
+
+{% if user %}
+<div class="link-modal" id="link-modal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h3>快速添加站点</h3>
+      <button class="icon-btn" type="button" data-close-modal><svg class="ic"><use href="/static/icons.svg#i-close"/></svg></button>
+    </div>
+    <form id="quick-add-form" class="modal-form">
+      <label class="field"><span>网址</span><input name="url" type="url" placeholder="https://example.com" required></label>
+      <div class="field-row">
+        <label class="field"><span>标题</span><input name="title" type="text" placeholder="留空自动抓取"></label>
+        <label class="field"><span>分类</span>
+          <select name="category_id" required>
+            {% for cat in categories %}<option value="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <label class="field"><span>描述</span><input name="description" type="text" placeholder="一句话介绍"></label>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="quick-fetch">抓取信息</button>
+        <button class="btn btn-primary" type="submit">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<script>window.PAGE = { cat: {{ active_cat_id or 0 }}, q: {{ query_text|tojson }}, tag: {{ active_tag|default('')|tojson }}, total: {{ stats.links }} };</script>
+{% endblock %}

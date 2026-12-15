@@ -1,0 +1,40 @@
+{% set page_title = '导入导出' %}
+{% extends "admin/base.html" %}
+{% block eyebrow %}Tools{% endblock %}
+{% block heading %}导入与导出{% endblock %}
+{% block content %}
+<div class="two-col">
+  <section class="panel">
+    <div class="panel-head"><div><h2>导入书签</h2><p>支持浏览器导出的 HTML 书签和 OneNav JSON</p></div></div>
+    <form id="import-form" class="upload-form">
+      <label class="dropzone" id="dropzone">
+        <input type="file" name="file" id="import-file" accept=".html,.htm,.json,.db3" hidden>
+        <span class="drop-icon"><svg class="ic"><use href="/static/icons.svg#i-upload"/></svg></span>
+        <strong>点击选择或拖拽文件到这里</strong>
+        <small>HTML 书签 / JSON / onenav.db3，最大 20MB</small>
+        <span class="file-name" id="file-name"></span>
+      </label>
+      <div class="form-grid">
+        <label class="field"><span>导入方式</span><select name="mode"><option value="merge">合并（跳过重复）</option><option value="replace">替换全部链接</option></select></label>
+        <label class="check"><input name="create_categories" type="checkbox" checked><span><strong>自动创建分类</strong><small>书签文件夹会转为分类</small></span></label>
+      </div>
+      <button class="btn primary" id="import-submit" type="submit"><svg class="ic"><use href="/static/icons.svg#i-upload"/></svg>开始导入</button>
+      <div class="import-result" id="import-result" hidden></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h2>导出数据</h2><p>随时导出，数据完全属于你</p></div></div>
+    <div class="export-list">
+      <a class="export-row" href="/admin/api/export?format=json"><span class="stat-icon violet"><svg class="ic"><use href="/static/icons.svg#i-download"/></svg></span><div><strong>导出 JSON</strong><small>包含分类、链接、标签的完整数据</small></div><svg class="ic"><use href="/static/icons.svg#i-arrow"/></svg></a>
+      <a class="export-row" href="/admin/api/export?format=html"><span class="stat-icon cyan"><svg class="ic"><use href="/static/icons.svg#i-download"/></svg></span><div><strong>导出 HTML 书签</strong><small>可导入 Chrome / Edge / Safari</small></div><svg class="ic"><use href="/static/icons.svg#i-arrow"/></svg></a>
+      <a class="export-row" href="/admin/api/backup-db"><span class="stat-icon green"><svg class="ic"><use href="/static/icons.svg#i-database"/></svg></span><div><strong>下载数据库备份</strong><small>完整 SQLite 数据库快照</small></div><svg class="ic"><use href="/static/icons.svg#i-arrow"/></svg></a>
+    </div>
+  </section>
+
+  <section class="panel span-all">
+    <div class="panel-head"><div><h2>从 OneNav 迁移</h2><p>如果旧站仍在运行，可以直接导入 onenav.db3</p></div></div>
+    <div class="notice-inline"><svg class="ic"><use href="/static/icons.svg#i-warn"/></svg><div><strong>建议先备份当前数据库</strong><p>导入 onenav.db3 会自动读取 on_categorys 与 on_links，保留原有分类、图标、点击数和健康状态。</p></div></div>
+  </section>
+</div>
+{% endblock %}
