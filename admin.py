@@ -67,8 +67,11 @@ def _tags_for(link_id: int) -> list[str]:
         "WHERE lt.link_id = ? ORDER BY t.name", (link_id,))]
 
 
-def _sync_tags(link_id: int, raw: str) -> None:
-    names = [n.strip()[:30] for n in re.split(r"[,，\s]+", raw or "") if n.strip()]
+def _sync_tags(link_id: int, raw) -> None:
+    if isinstance(raw, (list, tuple)):
+        names = [str(n).strip()[:30] for n in raw if str(n).strip()]
+    else:
+        names = [n.strip()[:30] for n in re.split(r"[,，\s]+", str(raw or "")) if n.strip()]
     db = get_db()
     db.execute("DELETE FROM link_tags WHERE link_id = ?", (link_id,))
     for name in dict.fromkeys(names):

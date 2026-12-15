@@ -24,8 +24,8 @@
   </div>
   <div class="table-wrap">
     <table class="data-table links-table">
-      <thead><tr><th>站点</th><th>分类</th><th>状态</th><th class="num">点击</th><th class="actions-col">操作</th></tr></thead>
-      <tbody id="links-body"><tr><td colspan="5" class="empty">正在加载…</td></tr></tbody>
+      <thead><tr><th>站点</th><th>网址</th><th>分类</th><th>状态</th><th class="num">点击</th><th class="actions-col">操作</th></tr></thead>
+      <tbody id="links-body"><tr><td colspan="6" class="empty">正在加载…</td></tr></tbody>
     </table>
   </div>
   <div class="pager">
@@ -40,15 +40,16 @@
   <div class="modal-panel" role="dialog" aria-modal="true">
     <div class="modal-head"><div><h2 id="link-modal-title">新增链接</h2><p>填写站点信息，保存后立即生效</p></div><button class="icon-btn" data-close="link-modal"><svg class="ic"><use href="/static/icons.svg#i-close"/></svg></button></div>
     <form id="link-form" class="form-grid">
-      <input type="hidden" name="id">
-      <label class="field span-2"><span>网址 <b>*</b></span><div class="input-group"><input name="url" type="url" required placeholder="https://example.com"><button type="button" class="btn ghost" id="link-fetch"><svg class="ic"><use href="/static/icons.svg#i-sparkle"/></svg>抓取信息</button></div></label>
-      <label class="field"><span>名称 <b>*</b></span><input name="title" required maxlength="200" placeholder="站点名称"></label>
-      <label class="field"><span>分类 <b>*</b></span><select name="category_id" required>{% for c in cats %}<option value="{{ c.id }}">{{ c.icon }} {{ c.name }}</option>{% endfor %}</select></label>
-      <label class="field span-2"><span>描述</span><textarea name="description" rows="2" maxlength="500" placeholder="一句话介绍这个站点"></textarea></label>
-      <label class="field span-2"><span>图标地址</span><input name="icon_url" placeholder="留空自动抓取 favicon"></label>
-      <label class="field"><span>标签</span><input name="tags" placeholder="多个标签用逗号分隔"></label>
-      <label class="field"><span>排序</span><input name="sort" type="number" value="0"><small>数字越大越靠前</small></label>
-      <label class="check span-2"><input name="is_private" type="checkbox"><span><strong>私有链接</strong><small>仅自己登录后可见</small></span></label>
+      <input type="hidden" id="link-id" name="id">
+      <label class="field span-2"><span>网址 <b>*</b></span><div class="input-group"><input id="link-url" name="url" type="url" required placeholder="https://example.com"><button type="button" class="btn ghost" id="link-fetch"><svg class="ic"><use href="/static/icons.svg#i-sparkle"/></svg>抓取信息</button></div></label>
+      <label class="field"><span>名称 <b>*</b></span><input id="link-title" name="title" required maxlength="200" placeholder="站点名称"></label>
+      <label class="field"><span>分类 <b>*</b></span><select id="link-category" name="category_id" required>{% for c in cats %}<option value="{{ c.id }}">{{ c.icon }} {{ c.name }}</option>{% endfor %}</select></label>
+      <label class="field span-2"><span>描述</span><textarea id="link-desc" name="description" rows="2" maxlength="500" placeholder="一句话介绍这个站点"></textarea></label>
+      <label class="field span-2"><span>图标地址</span><input id="link-icon" name="icon_url" placeholder="留空自动抓取 favicon"></label>
+      <label class="field"><span>标签</span><input id="link-tags" name="tags" placeholder="多个标签用逗号分隔"></label>
+      <label class="field"><span>排序</span><input id="link-sort" name="sort" type="number" value="0"><small>数字越大越靠前</small></label>
+      <label class="check span-2"><input id="link-private" name="is_private" type="checkbox"><span><strong>私有链接</strong><small>仅自己登录后可见</small></span></label>
+      <div id="link-preview" class="link-preview span-2"></div>
     </form>
     <div class="modal-foot"><button class="btn ghost" data-close="link-modal">取消</button><button class="btn primary" id="link-save">保存链接</button></div>
   </div>

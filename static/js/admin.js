@@ -161,7 +161,7 @@
     function fillCategories() {
       const sel = $('#link-category');
       if (!sel) return;
-      sel.innerHTML = cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+      sel.innerHTML = cats.map(c => `<option value="${c.id}">${esc(c.icon || '📁')} ${esc(c.name)}</option>`).join('');
     }
     fillCategories();
 
@@ -174,7 +174,7 @@
     function render() {
       if (!tbody) return;
       if (!items.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="empty">没有匹配的链接</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">没有匹配的链接</td></tr>`;
       } else {
         tbody.innerHTML = items.map(l => `
           <tr>
@@ -189,15 +189,15 @@
             </div></td>
           </tr>`).join('');
       }
-      $('#links-total').textContent = `共 ${money(state.total || items.length)} 条`;
-      $('#links-page').textContent = `${state.page} / ${state.pages}`;
-      $('#links-prev').disabled = state.page <= 1;
-      $('#links-next').disabled = state.page >= state.pages;
+      $('#link-count').textContent = `共 ${money(state.total || items.length)} 条`;
+      $('#link-page').textContent = `${state.page} / ${state.pages}`;
+      $('#link-prev').disabled = state.page <= 1;
+      $('#link-next').disabled = state.page >= state.pages;
     }
 
     async function load() {
       const q = new URLSearchParams({page: state.page, q: state.q, category: state.category, status: state.status});
-      tbody.innerHTML = `<tr><td colspan="7" class="empty">加载中…</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="empty">加载中…</td></tr>`;
       try {
         const data = await api(`/admin/api/links?${q}`);
         items = data.items || [];
@@ -205,23 +205,23 @@
         state.pages = data.pages || 1;
         render();
       } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="7" class="empty">${esc(e.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">${esc(e.message)}</td></tr>`;
       }
     }
 
     let timer;
-    $('#link-search')?.addEventListener('input', e => {
+    $('#link-q')?.addEventListener('input', e => {
       clearTimeout(timer);
       timer = setTimeout(() => { state.q = e.target.value.trim(); state.page = 1; load(); }, 260);
     });
-    $('#link-category-filter')?.addEventListener('change', e => {
+    $('#link-cat')?.addEventListener('change', e => {
       state.category = e.target.value; state.page = 1; load();
     });
-    $('#link-status-filter')?.addEventListener('change', e => {
+    $('#link-status')?.addEventListener('change', e => {
       state.status = e.target.value; state.page = 1; load();
     });
-    $('#links-prev')?.addEventListener('click', () => { if (state.page > 1) { state.page--; load(); } });
-    $('#links-next')?.addEventListener('click', () => { if (state.page < state.pages) { state.page++; load(); } });
+    $('#link-prev')?.addEventListener('click', () => { if (state.page > 1) { state.page--; load(); } });
+    $('#link-next')?.addEventListener('click', () => { if (state.page < state.pages) { state.page++; load(); } });
 
     function resetForm(l = null) {
       $('#link-form').reset();
