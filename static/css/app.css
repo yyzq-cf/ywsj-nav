@@ -266,7 +266,7 @@ html[data-theme="dark"] .ic-moon { display: block; }
 
 /* --- search --------------------------------------------------------------- */
 .search-shell { margin-top: 26px; }
-.search-form { max-width: 900px; margin: 0 auto; position: relative; }
+.search-form { max-width: 900px; margin: 0 auto; position: relative; z-index: 40; }
 .search-box {
   display: flex; align-items: center; gap: 10px; height: 62px; padding: 0 9px 0 20px;
   background: var(--surface-solid); border: 1px solid var(--border);

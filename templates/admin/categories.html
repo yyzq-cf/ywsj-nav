@@ -14,8 +14,8 @@
       <div class="cat-top">
         <span class="cat-icon" style="{% if c.color %}background: {{ c.color }}22; color: {{ c.color }};{% endif %}">{{ c.icon or '📁' }}</span>
         <div class="cat-actions">
-          <button class="icon-btn" data-cat-edit title="编辑"><svg class="ic"><use href="/static/icons.svg#i-edit"/></svg></button>
-          <button class="icon-btn danger" data-cat-del title="删除"><svg class="ic"><use href="/static/icons.svg#i-trash"/></svg></button>
+          <button class="icon-btn" data-cat-edit="{{ c.id }}" title="编辑"><svg class="ic"><use href="/static/icons.svg#i-edit"/></svg></button>
+          <button class="icon-btn danger" data-cat-del="{{ c.id }}" title="删除"><svg class="ic"><use href="/static/icons.svg#i-trash"/></svg></button>
         </div>
       </div>
       <h3>{{ c.name }}</h3>
@@ -33,15 +33,15 @@
   <div class="modal-panel modal-sm" role="dialog" aria-modal="true">
     <div class="modal-head"><div><h2 id="cat-modal-title">新增分类</h2><p>分类用于首页分组展示</p></div><button class="icon-btn" data-close="cat-modal"><svg class="ic"><use href="/static/icons.svg#i-close"/></svg></button></div>
     <form id="cat-form" class="form-grid">
-      <input type="hidden" name="id">
-      <label class="field"><span>名称 <b>*</b></span><input name="name" required maxlength="60" placeholder="例如：开发工具"></label>
-      <label class="field"><span>图标（emoji）</span><input name="icon" maxlength="8" placeholder="📁"></label>
-      <label class="field"><span>主题色</span><input name="color" type="color" value="#6366f1"></label>
-      <label class="field"><span>排序</span><input name="sort" type="number" value="0"></label>
-      <label class="field span-2"><span>描述</span><textarea name="description" rows="2" maxlength="300"></textarea></label>
-      <label class="field span-2"><span>父分类</span><select name="parent_id"><option value="0">无（顶级分类）</option>{% for c in cats %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
-      <label class="check"><input name="is_private" type="checkbox"><span><strong>私有分类</strong><small>仅自己可见</small></span></label>
-      <label class="check"><input name="is_collapsed" type="checkbox"><span><strong>默认折叠</strong><small>首页收起</small></span></label>
+      <input type="hidden" id="cat-id" name="id">
+      <label class="field"><span>名称 <b>*</b></span><input id="cat-name" name="name" required maxlength="60" placeholder="例如：开发工具"></label>
+      <label class="field"><span>图标（emoji）</span><input id="cat-icon" name="icon" maxlength="8" placeholder="📁"></label>
+      <label class="field"><span>主题色</span><input id="cat-color" name="color" type="color" value="#6366f1"></label>
+      <label class="field"><span>排序</span><input id="cat-sort" name="sort" type="number" value="0"></label>
+      <label class="field span-2"><span>描述</span><textarea id="cat-desc" name="description" rows="2" maxlength="300"></textarea></label>
+      <label class="field span-2"><span>父分类</span><select id="cat-parent" name="parent_id"><option value="0">无（顶级分类）</option>{% for c in cats %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
+      <label class="check"><input id="cat-private" name="is_private" type="checkbox"><span><strong>私有分类</strong><small>仅自己可见</small></span></label>
+      <label class="check"><input id="cat-collapsed" name="is_collapsed" type="checkbox"><span><strong>默认折叠</strong><small>首页收起</small></span></label>
     </form>
     <div class="modal-foot"><button class="btn ghost" data-close="cat-modal">取消</button><button class="btn primary" id="cat-save">保存分类</button></div>
   </div>
