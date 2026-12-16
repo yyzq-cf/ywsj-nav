@@ -2,7 +2,7 @@ services:
   ywsj-nav:
     image: ywsj/ywsj-nav:latest
     container_name: ywsj-nav
-    restart: unless-stopped
+    restart: always
     ports:
       - "8080:8080" # 左边改成你主机上想用的端口
     volumes:

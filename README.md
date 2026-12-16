@@ -35,7 +35,7 @@ docker compose up -d
 ```bash
 docker run -d \
   --name ywsj-nav \
-  --restart unless-stopped \
+  --restart always \
   -p 8080:8080 \
   -v ./data:/data \
   -e TZ=Asia/Shanghai \
