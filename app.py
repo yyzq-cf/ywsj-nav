@@ -386,8 +386,11 @@ def create_app() -> Flask:
     return app
 
 
-app = create_app()
+if __name__ != "__main__":
+    app = create_app()
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "8082")), debug=True)
+    # 以脚本启动时导入规范模块，避免本文件同时以 __main__ / app 两份模块执行造成循环导入
+    from app import app as application
+    application.run(host="0.0.0.0", port=int(os.environ.get("PORT", "8082")), debug=True)
