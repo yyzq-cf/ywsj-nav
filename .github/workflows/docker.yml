@@ -83,6 +83,7 @@ jobs:
           BUILT=$(docker run --rm --platform linux/amd64 --entrypoint cat "${IMAGE_NAME}:${TAG}" /app/VERSION)
           echo "image VERSION = ${BUILT}, release TAG = ${TAG}"
           [ "${BUILT}" = "${TAG}" ] || { echo "::error::镜像版本号与 tag 不一致"; exit 1; }
+          docker run --rm --platform linux/amd64 --entrypoint python "${IMAGE_NAME}:${TAG}" -c "import app, category_tree; print('app import ok')"
 
       - name: Create Git tag and Release
         env:

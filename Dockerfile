@@ -11,7 +11,7 @@ ENV APP_VERSION=${APP_VERSION} TZ=Asia/Shanghai PYTHONUNBUFFERED=1
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app.py auth.py public.py admin.py api.py services.py seed_data.py ./
+COPY *.py ./
 COPY schema.sql ./
 COPY templates ./templates
 COPY static ./static
