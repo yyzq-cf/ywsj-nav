@@ -10,7 +10,7 @@
   <div class="panel-head"><div><h2>全部分类</h2><p>{{ cats|length }} 个分类，拖拽排序可在后续版本启用</p></div><span class="pill">{{ cats|sum(attribute='n') }} 个链接</span></div>
   <div class="cat-grid" id="cat-grid">
     {% for c in cats %}
-    <article class="cat-card" data-id="{{ c.id }}" data-json='{{ c|tojson }}'>
+    <article class="cat-card" data-id="{{ c.id }}" data-level="{{ c.level }}">
       <div class="cat-top">
         <span class="cat-icon" style="{% if c.color %}background: {{ c.color }}22; color: {{ c.color }};{% endif %}">{{ c.icon or '📁' }}</span>
         <div class="cat-actions">
@@ -18,9 +18,10 @@
           <button class="icon-btn danger" data-cat-del="{{ c.id }}" title="删除"><svg class="ic"><use href="/static/icons.svg#i-trash"/></svg></button>
         </div>
       </div>
-      <h3>{{ c.name }}</h3>
+      <h3>{% if c.level > 1 %}<span class="cat-level" title="分类层级">L{{ c.level }}</span>{% endif %}{{ c.name }}</h3>
+      {% if c.level > 1 %}<div class="cat-parent" title="{{ c.path_names|join(' › ') }}">{{ c.path_names[:-1]|join(' › ') }}</div>{% endif %}
       <p>{{ c.description or '暂无描述' }}</p>
-      <div class="cat-foot"><span>{{ c.n }} 个站点</span>{% if c.is_private %}<span class="tag warn">私有</span>{% endif %}<span class="muted">排序 {{ c.sort }}</span></div>
+      <div class="cat-foot"><span>{{ c.total_n }} 个站点</span>{% if c.children %}<span class="tag">{{ c.children|length }} 个子级</span>{% endif %}{% if c.is_private %}<span class="tag warn">私有</span>{% endif %}<span class="muted">排序 {{ c.sort }}</span></div>
     </article>
     {% else %}
     <p class="empty">还没有分类</p>
@@ -39,7 +40,7 @@
       <label class="field"><span>主题色</span><input id="cat-color" name="color" type="color" value="#6366f1"></label>
       <label class="field"><span>排序</span><input id="cat-sort" name="sort" type="number" value="0"></label>
       <label class="field span-2"><span>描述</span><textarea id="cat-desc" name="description" rows="2" maxlength="300"></textarea></label>
-      <label class="field span-2"><span>父分类</span><select id="cat-parent" name="parent_id"><option value="0">无（顶级分类）</option>{% for c in cats %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
+      <label class="field span-2"><span>父分类</span><select id="cat-parent" name="parent_id"><option value="0">无（顶级分类）</option>{% for c in cats %}<option value="{{ c.id }}" data-level="{{ c.level }}" data-height="{{ c.height }}" data-path="{{ c.path_ids|join(',') }}">{{ '　' * (c.level - 1) }}{% if c.level > 1 %}└ {% endif %}L{{ c.level }} {{ c.icon }} {{ c.name }}</option>{% endfor %}</select><small class="field-hint">最多支持 5 级父子分类，列表缩进表示层级</small></label>
       <label class="check"><input id="cat-private" name="is_private" type="checkbox"><span><strong>私有分类</strong><small>仅自己可见</small></span></label>
       <label class="check"><input id="cat-collapsed" name="is_collapsed" type="checkbox"><span><strong>默认折叠</strong><small>首页收起</small></span></label>
     </form>

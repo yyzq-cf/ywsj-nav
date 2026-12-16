@@ -191,6 +191,13 @@
     }
   }));
 
+  $$("[data-cat-caret]").forEach((btn) => btn.addEventListener("click", () => {
+    const node = btn.closest(".side-cat-node");
+    if (!node) return;
+    const collapsed = node.classList.toggle("collapsed");
+    btn.setAttribute("aria-expanded", String(!collapsed));
+  }));
+
   function applyView(view) {
     state.view = view;
     store.set("nav-view", view);
@@ -231,12 +238,18 @@
     if (!content) return;
     const q = state.q.trim();
     const recentSet = new Set(recents);
+    let catSubtree = null;
+    if (state.filter === "cat") {
+      const btn = $('.side-cat[data-cat="' + state.cat + '"]');
+      const raw = btn ? btn.dataset.subtree : "";
+      catSubtree = raw ? new Set(raw.split(",").map(Number)) : new Set([Number(state.cat)]);
+    }
     let visible = 0;
     $$(".cat-block").forEach((block) => {
       let blockVisible = 0;
       $$(".link-card", block).forEach((card) => {
         let ok = true;
-        if (state.filter === "cat") ok = Number(card.dataset.cat) === state.cat;
+        if (state.filter === "cat") ok = catSubtree.has(Number(card.dataset.cat));
         else if (state.filter === "fav") ok = favs.has(Number(card.dataset.id));
         else if (state.filter === "recent") ok = recentSet.has(Number(card.dataset.id));
         else if (state.filter === "tag") ok = (card.dataset.tags || "").split(",").includes(state.tag);
@@ -273,6 +286,12 @@
       if (chip) chip.classList.add("active");
     } else if (state.filter === "cat") {
       $$('.side-link[data-cat="' + state.cat + '"], .cat-chip[data-cat="' + state.cat + '"]').forEach((el) => el.classList.add("active"));
+      const activeSide = $('.side-cat[data-cat="' + state.cat + '"]');
+      let node = activeSide ? activeSide.closest(".side-cat-node") : null;
+      while (node) {
+        node.classList.remove("collapsed");
+        node = node.parentElement ? node.parentElement.closest(".side-cat-node") : null;
+      }
     } else {
       $$('.side-link[data-filter="' + state.filter + '"], .cat-chip[data-filter="' + state.filter + '"]').forEach((el) => el.classList.add("active"));
     }
@@ -290,7 +309,8 @@
     try { history.replaceState({}, "", cleanUrl); } catch (e) {}
     applyFilters();
     if (filter === "cat") {
-      const block = $('.cat-block[data-block-cat="' + state.cat + '"]');
+      let block = $('.cat-block[data-block-cat="' + state.cat + '"]');
+      if (!block || block.classList.contains("is-hidden")) block = $(".cat-block:not(.is-hidden)");
       if (block) block.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
@@ -374,7 +394,22 @@
     }
   } catch (e) {}
   const engineName = $("#engine-name");
+  const engineLogo = $("#engine-logo");
+  const engineDot = $("#engine-dot");
+  function paintEngineIcon(icon) {
+    if (!engineLogo || !engineDot) return;
+    if (icon) {
+      engineLogo.src = icon;
+      engineLogo.hidden = false;
+      engineDot.hidden = true;
+    } else {
+      engineLogo.hidden = true;
+      engineLogo.removeAttribute("src");
+      engineDot.hidden = false;
+    }
+  }
   if (engineName) engineName.textContent = activeEngine.name;
+  paintEngineIcon(activeEngine.icon);
   const engineToggle = $("[data-engine-toggle]");
   if (engineToggle) engineToggle.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -384,8 +419,9 @@
   $$(".engine-opt").forEach((opt) => {
     opt.classList.toggle("active", opt.dataset.name === activeEngine.name);
     opt.addEventListener("click", () => {
-      activeEngine = { name: opt.dataset.name, url: opt.dataset.engine };
+      activeEngine = { name: opt.dataset.name, url: opt.dataset.engine, icon: opt.dataset.icon || "" };
       if (engineName) engineName.textContent = activeEngine.name;
+      paintEngineIcon(activeEngine.icon);
       try { localStorage.setItem("nav-engine", activeEngine.name); } catch (e) {}
       $$(".engine-opt").forEach((o) => o.classList.toggle("active", o === opt));
       $("#engine-menu").hidden = true;

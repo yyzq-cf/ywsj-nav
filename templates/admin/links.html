@@ -14,7 +14,7 @@
     </label>
     <select id="link-cat" class="select">
       <option value="">全部分类</option>
-      {% for c in cats %}<option value="{{ c.id }}">{{ c.icon }} {{ c.name }}</option>{% endfor %}
+      {% for c in cats %}<option value="{{ c.id }}">{{ '　' * (c.level - 1) }}{% if c.level > 1 %}└ {% endif %}L{{ c.level }} {{ c.icon }} {{ c.name }}</option>{% endfor %}
     </select>
     <select id="link-status" class="select">
       <option value="">全部状态</option>
@@ -43,7 +43,7 @@
       <input type="hidden" id="link-id" name="id">
       <label class="field span-2"><span>网址 <b>*</b></span><div class="input-group"><input id="link-url" name="url" type="url" required placeholder="https://example.com"><button type="button" class="btn ghost" id="link-fetch"><svg class="ic"><use href="/static/icons.svg#i-sparkle"/></svg>抓取信息</button></div></label>
       <label class="field"><span>名称 <b>*</b></span><input id="link-title" name="title" required maxlength="200" placeholder="站点名称"></label>
-      <label class="field"><span>分类 <b>*</b></span><select id="link-category" name="category_id" required>{% for c in cats %}<option value="{{ c.id }}">{{ c.icon }} {{ c.name }}</option>{% endfor %}</select></label>
+      <label class="field"><span>分类 <b>*</b></span><select id="link-category" name="category_id" required>{% for c in cats %}<option value="{{ c.id }}">{{ '　' * (c.level - 1) }}{% if c.level > 1 %}└ {% endif %}L{{ c.level }} {{ c.icon }} {{ c.name }}</option>{% endfor %}</select></label>
       <label class="field span-2"><span>描述</span><textarea id="link-desc" name="description" rows="2" maxlength="500" placeholder="一句话介绍这个站点"></textarea></label>
       <label class="field span-2"><span>图标地址</span><input id="link-icon" name="icon_url" placeholder="留空自动抓取 favicon"></label>
       <label class="field"><span>标签</span><input id="link-tags" name="tags" placeholder="多个标签用逗号分隔"></label>

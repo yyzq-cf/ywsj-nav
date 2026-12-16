@@ -16,6 +16,7 @@ import qrcode.image.svg
 from app import (current_user, execute, host_of, letter_of, query, safe_url,
                  setting)
 from services import STATUS_LABEL, check_url, get_favicon, public_links
+from category_tree import build_category_forest, flatten_forest
 
 public_bp = Blueprint("public", __name__)
 
@@ -37,7 +38,7 @@ def _viewer_id() -> int:
     return int(user["id"]) if user else 0
 
 
-def _visible_categories(viewer_id: int = 0) -> list[dict]:
+def _visible_category_data(viewer_id: int = 0) -> tuple[list[dict], list[dict]]:
     cats = [dict(r) for r in query(
         "SELECT * FROM categories WHERE is_private = 0 OR owner_user_id = ? "
         "ORDER BY sort DESC, id ASC", (viewer_id,))]
@@ -50,7 +51,32 @@ def _visible_categories(viewer_id: int = 0) -> list[dict]:
     for cat in cats:
         cat["color"] = cat["color"] or _cat_color(cat["name"], cat["icon"])
         cat["count"] = counts.get(cat["id"], 0)
-    return cats
+    forest = build_category_forest(cats)
+
+    def accumulate(node: dict) -> int:
+        total = int(node.get("count") or 0)
+        for child in node.get("children") or []:
+            total += accumulate(child)
+        node["total_count"] = total
+        return total
+
+    for root in forest:
+        accumulate(root)
+
+    def prune(nodes: list[dict]) -> list[dict]:
+        kept = []
+        for node in nodes:
+            node["children"] = prune(node.get("children") or [])
+            if node.get("total_count", 0) > 0:
+                kept.append(node)
+        return kept
+
+    forest = prune(forest)
+    return flatten_forest(forest), forest
+
+
+def _visible_categories(viewer_id: int = 0) -> list[dict]:
+    return _visible_category_data(viewer_id)[0]
 
 
 def _visible_links(viewer_id: int = 0) -> list[dict]:
@@ -94,15 +120,18 @@ def _render_index(category_id: int | None = None, share: dict | None = None,
                   query_text: str = "", tag_name: str = ""):
     # 分享链接永远按游客视角渲染：只含公开分类/公开链接，不因登录或 token 提升权限。
     viewer = 0 if share else _viewer_id()
-    cats = _visible_categories(viewer)
+    cats, cat_tree = _visible_category_data(viewer)
     link_rows = _visible_links(viewer)
     if share:
         if share["scope"] == "category" and share["category_id"]:
             category_id = int(share["category_id"])
-            cats = [c for c in cats if c["id"] == category_id]
-            link_rows = [l for l in link_rows if l["category_id"] == category_id]
-            if not cats:
+            node = next((c for c in cats if c["id"] == category_id), None)
+            if not node:
                 abort(404)
+            subtree = set(node["subtree_ids"])
+            cats = [c for c in cats if c["id"] in subtree]
+            cat_tree = build_category_forest(cats)
+            link_rows = [l for l in link_rows if l["category_id"] in subtree]
         elif share["scope"] != "all":
             abort(404)
     grouped: dict[int, list] = {}
@@ -111,7 +140,6 @@ def _render_index(category_id: int | None = None, share: dict | None = None,
     live_counts: dict[int, int] = {}
     for link in link_rows:
         live_counts[link["category_id"]] = live_counts.get(link["category_id"], 0) + 1
-    cats = [c for c in cats if live_counts.get(c["id"], 0) > 0]
     for cat in cats:
         cat["count"] = live_counts.get(cat["id"], 0)
     engines = []
@@ -129,7 +157,7 @@ def _render_index(category_id: int | None = None, share: dict | None = None,
         active_cat = {"name": f"#{tag_name}", "id": 0}
     return render_template(
         "index.html",
-        categories=cats, grouped=grouped, links=link_rows,
+        categories=cats, cat_tree=cat_tree, grouped=grouped, links=link_rows,
         stats=_stats(link_rows, cats),
         engines=engines, slides=slides if setting("slides_enabled") == "1" else [],
         active_cat=active_cat, active_cat_id=(category_id if not tag_name else None),

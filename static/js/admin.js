@@ -319,6 +319,17 @@
         $('#cat-private').checked = !!c.is_private;
         $('#cat-collapsed').checked = !!c.is_collapsed;
       }
+      const editingId = c ? String(c.id) : '';
+      const subtreeHeight = c ? Number(c.height || 1) : 1;
+      $$('#cat-parent option').forEach(opt => {
+        if (!opt.value || opt.value === '0') { opt.disabled = false; return; }
+        const level = Number(opt.dataset.level || 1);
+        const path = (opt.dataset.path || '').split(',');
+        const isSelfOrDescendant = editingId && (opt.value === editingId || path.includes(editingId));
+        opt.disabled = !!isSelfOrDescendant || level + subtreeHeight > 5;
+      });
+      const parentSelect = $('#cat-parent');
+      if (parentSelect && parentSelect.selectedOptions[0]?.disabled) parentSelect.value = '0';
     }
     $('#cat-add')?.addEventListener('click', () => { resetForm(); openModal('cat-modal'); });
     $$('[data-cat-edit]').forEach(btn => btn.addEventListener('click', async () => {
@@ -350,7 +361,7 @@
       } catch (e) { toast(e.message, 'error'); }
     });
     $$('[data-cat-del]').forEach(btn => btn.addEventListener('click', async () => {
-      if (!(await confirmBox('删除分类', '分类内的链接不会被删除，会移动到未分类。'))) return;
+      if (!(await confirmBox('删除分类', '请先移除该分类下的链接和子分类，再执行删除。'))) return;
       try {
         await api(`/admin/api/categories/${btn.dataset.catDel}`, {method: 'DELETE'});
         toast('分类已删除');

@@ -37,6 +37,29 @@
   </button>
 </article>
 {% endmacro %}
+{% macro side_cat_node(cat) %}
+<div class="side-cat-node" data-cat-node="{{ cat.id }}">
+  <div class="side-cat-row" style="--depth: {{ cat.level }}">
+    {% if cat.children %}
+    <button type="button" class="side-cat-caret" data-cat-caret="{{ cat.id }}" aria-label="展开或收起子分类">
+      <svg class="ic tiny"><use href="/static/icons.svg#i-chevron"/></svg>
+    </button>
+    {% else %}
+    <span class="side-cat-caret spacer"></span>
+    {% endif %}
+    <button type="button" class="side-link side-cat" data-filter="cat" data-cat="{{ cat.id }}" data-subtree="{{ cat.subtree_ids|join(',') }}" title="{{ cat.path_names|join(' › ') }}">
+      <span class="cat-ico c-{{ cat.color }}">{{ cat.icon }}</span>
+      <span class="cat-name">{{ cat.name }}</span>
+      <em>{{ cat.total_count }}</em>
+    </button>
+  </div>
+  {% if cat.children %}
+  <div class="side-cat-children">
+    {% for child in cat.children %}{{ side_cat_node(child) }}{% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endmacro %}
 
 {% block content %}
 <section class="hero">
@@ -96,14 +119,18 @@
                autocomplete="off" spellcheck="false" aria-label="搜索">
         <div class="engine-picker" id="engine-picker">
           <button class="engine-current" type="button" data-engine-toggle>
-            <span class="engine-dot"></span>
+            {% if engines and engines[0].icon %}<img class="engine-logo" id="engine-logo" src="{{ engines[0].icon }}" alt="">{% else %}<img class="engine-logo" id="engine-logo" alt="" hidden>{% endif %}
+            <span class="engine-dot" id="engine-dot"{% if engines and engines[0].icon %} hidden{% endif %}></span>
             <span id="engine-name">{{ engines[0].name if engines else '百度' }}</span>
             <svg class="ic tiny"><use href="/static/icons.svg#i-chevron"/></svg>
           </button>
           <div class="engine-menu" id="engine-menu" hidden>
             {% for engine in engines %}
-              <button type="button" class="engine-opt" data-engine="{{ engine.url }}" data-name="{{ engine.name }}">
-                <span>{{ engine.name }}</span>
+              <button type="button" class="engine-opt" data-engine="{{ engine.url }}" data-name="{{ engine.name }}" data-icon="{{ engine.icon or '' }}">
+                <span class="engine-opt-main">
+                  {% if engine.icon %}<img class="engine-logo" src="{{ engine.icon }}" alt="">{% else %}<span class="engine-dot"></span>{% endif %}
+                  <span>{{ engine.name }}</span>
+                </span>
                 {% if loop.first %}<svg class="ic tiny"><use href="/static/icons.svg#i-check"/></svg>{% endif %}
               </button>
             {% endfor %}
@@ -166,13 +193,7 @@
       </div>
       <div class="side-divider"><span>全部分类</span></div>
       <div class="side-cats" id="side-cats">
-        {% for cat in categories %}
-        <button type="button" class="side-link side-cat" data-filter="cat" data-cat="{{ cat.id }}">
-          <span class="cat-ico c-{{ cat.color }}">{{ cat.icon }}</span>
-          <span class="cat-name">{{ cat.name }}</span>
-          <em>{{ cat.count }}</em>
-        </button>
-        {% endfor %}
+        {% for cat in cat_tree %}{{ side_cat_node(cat) }}{% endfor %}
       </div>
       <div class="side-foot">
         {% if user %}
@@ -190,7 +211,7 @@
       <button type="button" class="cat-chip active" data-filter="all">全部</button>
       <button type="button" class="cat-chip" data-filter="fav">收藏</button>
       {% for cat in categories %}
-      <button type="button" class="cat-chip" data-filter="cat" data-cat="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</button>
+      <button type="button" class="cat-chip" data-filter="cat" data-cat="{{ cat.id }}" data-subtree="{{ cat.subtree_ids|join(',') }}">{% if cat.level > 1 %}└ {% endif %}{{ cat.icon }} {{ cat.name }}</button>
       {% endfor %}
     </div>
 
@@ -253,8 +274,10 @@
             <h2 class="cat-title">
               <span class="cat-ico c-{{ cat.color }}">{{ cat.icon }}</span>
               <span>{{ cat.name }}</span>
+              {% if cat.level > 1 %}<span class="cat-level" title="分类层级">L{{ cat.level }}</span>{% endif %}
               <em>{{ grouped[cat.id]|length }}</em>
             </h2>
+            {% if cat.level > 1 %}<span class="cat-path">位于 {{ cat.path_names[:-1]|join(' › ') }}</span>{% endif %}
             {% if cat.description %}<p class="cat-desc">{{ cat.description }}</p>{% endif %}
             {% if cat.is_private %}<span class="private-badge"><svg class="ic tiny"><use href="/static/icons.svg#i-lock"/></svg> 私有</span>{% endif %}
           </div>
@@ -304,7 +327,7 @@
         <label class="field"><span>标题</span><input name="title" type="text" placeholder="留空自动抓取"></label>
         <label class="field"><span>分类</span>
           <select name="category_id" required>
-            {% for cat in categories %}<option value="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</option>{% endfor %}
+            {% for cat in categories %}<option value="{{ cat.id }}">{{ '　' * (cat.level - 1) }}{% if cat.level > 1 %}└ {% endif %}L{{ cat.level }} {{ cat.icon }} {{ cat.name }}</option>{% endfor %}
           </select>
         </label>
       </div>

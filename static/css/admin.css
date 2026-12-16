@@ -180,7 +180,10 @@ button { cursor: pointer; }
 .cat-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: #eef2ff; font-size: 21px; }
 .cat-actions { display: flex; gap: 2px; opacity: .35; transition: .16s; }
 .cat-card:hover .cat-actions { opacity: 1; }
-.cat-card h3 { margin: 11px 0 4px; font-size: 14px; }
+.cat-card h3 { margin: 11px 0 4px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.cat-level { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .02em; color: #4f46e5; background: #eef2ff; border: 1px solid #e0e7ff; flex: none; }
+.cat-parent { margin: 0 0 4px; font-size: 10.5px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.field-hint { display: block; margin-top: 6px; font-size: 11px; color: #94a3b8; line-height: 1.45; }
 .cat-card p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.55; min-height: 34px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .cat-foot { display: flex; align-items: center; gap: 7px; margin-top: 12px; font-size: 11px; color: var(--muted); }
 .cat-foot .muted { margin-left: auto; }

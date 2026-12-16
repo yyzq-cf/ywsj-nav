@@ -22,6 +22,7 @@ from app import (BASE_DIR, DB_PATH, audit, check_csrf, current_user, execute,
                  get_db, is_logged_in, now_str, query, safe_url, setting,
                  save_setting, get_settings)
 from auth import disable_totp, enable_totp, password_ok, rotate_password
+from category_tree import build_category_forest, flatten_forest, validate_category_parent
 from services import (STATUS_LABEL, check_url, clear_favicon, click_trend, fetch_meta,
                       get_favicon, import_links, parse_import, run_health_check,
                       notify)
@@ -149,21 +150,34 @@ def dashboard():
                            status_labels=STATUS_LABEL)
 
 
+def _category_admin_list() -> list[dict]:
+    rows = [dict(r) for r in query(
+        "SELECT c.*, COUNT(l.id) AS n FROM categories c "
+        "LEFT JOIN links l ON l.category_id = c.id GROUP BY c.id "
+        "ORDER BY c.sort DESC, c.id")]
+    cats = flatten_forest(build_category_forest(rows))
+    by_id = {c["id"]: c for c in cats}
+    for cat in cats:
+        cat["total_n"] = sum(by_id[i]["n"] for i in cat["subtree_ids"] if i in by_id)
+    return cats
+
+
+def _category_parent_error(cid, parent_id) -> str | None:
+    rows = query("SELECT id, parent_id, name FROM categories")
+    return validate_category_parent(rows, cid, parent_id)
+
+
 @admin_bp.route("/links")
 def links_page():
-    cats = [dict(r) for r in query(
-        "SELECT c.*, COUNT(l.id) AS n FROM categories c LEFT JOIN links l "
-        "ON l.category_id = c.id GROUP BY c.id ORDER BY c.sort DESC, c.id")]
+    cats = _category_admin_list()
     return render_template("admin/links.html", page="links", cats=cats,
                            status_labels=STATUS_LABEL)
 
 
 @admin_bp.route("/categories")
 def categories_page():
-    cats = [dict(r) for r in query(
-        "SELECT c.*, COUNT(l.id) AS n FROM categories c LEFT JOIN links l "
-        "ON l.category_id = c.id GROUP BY c.id ORDER BY c.sort DESC, c.id")]
-    return render_template("admin/categories.html", page="categories", cats=cats)
+    return render_template("admin/categories.html", page="categories",
+                           cats=_category_admin_list())
 
 
 @admin_bp.route("/health")
@@ -384,10 +398,7 @@ def api_link_icon(lid: int):
 
 @admin_bp.route("/api/categories")
 def api_categories():
-    rows = query("SELECT c.*, COUNT(l.id) AS n FROM categories c "
-                 "LEFT JOIN links l ON l.category_id = c.id GROUP BY c.id "
-                 "ORDER BY c.sort DESC, c.id")
-    return jsonify({"items": [dict(r) for r in rows]})
+    return jsonify({"items": _category_admin_list()})
 
 
 def _cat_payload(data: dict, existing=None) -> dict:
@@ -403,6 +414,7 @@ def _cat_payload(data: dict, existing=None) -> dict:
                         else (existing["description"] if existing else ""))[:300],
         "parent_id": int(data.get("parent_id") or 0),
         "sort": int(data.get("sort") or 0),
+        # 父级校验在 create/update 路由里统一做
         "is_private": 1 if data.get("is_private") in (1, "1", True, "true", "on") else 0,
         "is_collapsed": 1 if data.get("is_collapsed") in (1, "1", True, "true", "on") else 0,
     }
@@ -414,6 +426,9 @@ def api_category_create():
         payload = _cat_payload(_json())
     except ValueError as exc:
         return jsonify({"code": 1, "msg": str(exc)}), 400
+    err = _category_parent_error(0, payload["parent_id"])
+    if err:
+        return jsonify({"code": 1, "msg": err}), 400
     owner = int(current_user()["id"]) if payload["is_private"] else 0
     cid = execute(
         "INSERT INTO categories(parent_id, name, icon, color, description, sort, "
@@ -435,6 +450,9 @@ def api_category_update(cid: int):
         payload = _cat_payload(_json(), existing)
     except ValueError as exc:
         return jsonify({"code": 1, "msg": str(exc)}), 400
+    err = _category_parent_error(cid, payload["parent_id"])
+    if err:
+        return jsonify({"code": 1, "msg": err}), 400
     owner = (existing["owner_user_id"] or int(current_user()["id"])) \
         if payload["is_private"] else 0
     execute(
@@ -453,6 +471,11 @@ def api_category_delete(cid: int):
     cat = query("SELECT * FROM categories WHERE id = ?", (cid,), one=True)
     if not cat:
         abort(404)
+    child_n = query("SELECT COUNT(*) AS n FROM categories WHERE parent_id = ?",
+                    (cid,), one=True)["n"]
+    if child_n:
+        return jsonify({"code": 1,
+                        "msg": f"该分类下还有 {child_n} 个子分类，请先移动或删除子分类"}), 409
     n = query("SELECT COUNT(*) AS n FROM links WHERE category_id = ?", (cid,), one=True)["n"]
     if n:
         return jsonify({"code": 1, "msg": f"分类下还有 {n} 个链接，请先移动或删除"}), 409
