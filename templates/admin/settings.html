@@ -63,6 +63,7 @@
         <label class="switch-row span-2"><input type="checkbox" data-setting="notice_enabled" {% if settings.notice_enabled == '1' %}checked{% endif %}><span><strong>显示公告条</strong><small>展示在导航栏下方</small></span></label>
         <label class="field span-2"><span>公告内容</span><textarea data-setting="site_notice" rows="2">{{ settings.site_notice }}</textarea></label>
         <label class="field span-2"><span>页脚文案</span><textarea data-setting="site_footer" rows="2">{{ settings.site_footer }}</textarea></label>
+        <label class="field span-2"><span>ICP 备案号</span><input data-setting="site_icp" value="{{ settings.site_icp }}" placeholder="冀ICP备12345678号-1"><small>显示在页脚并自动链接至工信部备案查询，留空则不显示</small></label>
       </div>
     </section>
 

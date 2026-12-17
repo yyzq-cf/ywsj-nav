@@ -47,6 +47,7 @@
 
   <div class="content-foot" style="margin-top:24px">
     <span>{{ settings.site_footer or settings.site_title }}</span>
+    {% if settings.site_icp %}<span><a class="icp-link" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener nofollow">{{ settings.site_icp }}</a></span>{% endif %}
     <span>版本 {{ settings.app_version or 'dev' }}</span>
   </div>
 </section>

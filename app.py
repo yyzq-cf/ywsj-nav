@@ -29,6 +29,7 @@ SETTING_DEFAULTS = {
     "site_favicon": "",
     "site_notice": "欢迎来到有云导航，收藏你常用的站点，一键直达。",
     "site_footer": "有云导航 · ywsj-nav · 开源导航站",
+    "site_icp": "",
     "site_url": "",
     "accent": "indigo",
     "default_view": "grid",

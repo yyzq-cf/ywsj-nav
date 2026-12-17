@@ -32,7 +32,7 @@ _health_thread = None
 
 SETTING_KEYS = {
     "site_title", "site_subtitle", "site_logo", "site_favicon", "site_notice",
-    "site_footer", "site_url", "accent", "default_view", "default_sort",
+    "site_footer", "site_icp", "site_url", "accent", "default_view", "default_sort",
     "weather_enabled", "weather_city", "weather_lat", "weather_lon",
     "clock_enabled", "notice_enabled", "stats_enabled", "slides_enabled",
     "slides_json", "live2d_enabled", "music_embed", "search_engines",

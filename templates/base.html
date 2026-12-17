@@ -119,7 +119,7 @@
         <a href="/admin">后台</a>
         <a href="https://github.com/yyzq-cf/ywsj-nav" target="_blank" rel="noopener">GitHub</a>
       </div>
-      <p class="footer-copy">© {{ current_year }} {{ settings.site_title or '有云导航' }} · Powered by Flask + SQLite</p>
+      <p class="footer-copy">© {{ current_year }} {{ settings.site_title or '有云导航' }} · Powered by Flask + SQLite{% if settings.site_icp %} · <a class="icp-link" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener nofollow">{{ settings.site_icp }}</a>{% endif %}</p>
     </div>
   </footer>
 
