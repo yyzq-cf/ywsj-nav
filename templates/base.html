@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-accent="{{ settings.accent or 'indigo' }}">
+{% set accent_raw = (settings.accent or 'indigo')|string %}
+{% set accent_presets = ['indigo', 'violet', 'emerald', 'amber', 'rose', 'blue'] %}
+{% set accent_hex = accent_raw if accent_raw.startswith('#') and accent_raw|length == 7 else '' %}
+<html lang="zh-CN" data-theme="light" data-accent="{{ 'custom' if accent_hex else (accent_raw if accent_raw in accent_presets else 'indigo') }}"{% if accent_hex %} style="--brand: {{ accent_hex }}; --brand-2: color-mix(in srgb, {{ accent_hex }} 62%, #38bdf8); --brand-soft: color-mix(in srgb, {{ accent_hex }} 14%, transparent);"{% endif %}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

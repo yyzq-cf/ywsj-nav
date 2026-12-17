@@ -27,6 +27,11 @@
   --shadow-lg: 0 24px 60px -24px rgba(15, 23, 42, .38);
   --ring: 0 0 0 4px var(--brand-soft);
 
+  /* 品牌色兜底：避免 accent 为自定义 hex 时 --brand 未定义导致按钮透明 */
+  --brand: #6366f1;
+  --brand-2: #06b6d4;
+  --brand-soft: rgba(99, 102, 241, .14);
+
   --green: #16a34a;
   --red: #e11d48;
   --amber: #d97706;
@@ -626,14 +631,17 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .05); }
 
 /* --- fab / back top ------------------------------------------------------- */
 .fab {
-  position: fixed; right: 26px; bottom: 26px; z-index: 50; display: flex; align-items: center; gap: 7px;
-  height: 44px; padding: 0 17px; border-radius: 99px; color: #fff;
+  position: fixed; right: 26px; bottom: 26px; z-index: 50; display: flex; align-items: center; gap: 9px;
+  height: 52px; padding: 0 22px 0 17px; border-radius: 99px; color: #fff;
   background: linear-gradient(135deg, var(--brand), var(--brand-2));
-  box-shadow: 0 14px 30px -10px var(--brand); font-size: 13px; font-weight: 600;
-  transition: transform .2s var(--ease), box-shadow .2s;
+  border: 1px solid rgba(255, 255, 255, .24);
+  box-shadow: 0 16px 36px -12px var(--brand), 0 8px 20px -8px rgba(15, 23, 42, .28);
+  font-size: 14.5px; font-weight: 700; letter-spacing: .01em;
+  transition: transform .2s var(--ease), box-shadow .2s, filter .18s;
 }
-.fab:hover { transform: translateY(-2px); box-shadow: 0 18px 38px -10px var(--brand); }
-.fab .ic { width: 17px; height: 17px; }
+.fab:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 22px 44px -12px var(--brand), 0 10px 24px -8px rgba(15, 23, 42, .3); }
+.fab:active { transform: translateY(0) scale(.98); }
+.fab .ic { width: 19px; height: 19px; }
 .back-top {
   position: fixed; right: 26px; bottom: 82px; z-index: 49; width: 40px; height: 40px;
   border-radius: 12px; display: grid; place-items: center; color: var(--muted);
