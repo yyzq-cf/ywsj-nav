@@ -6,6 +6,7 @@ import json
 import secrets
 import time
 from datetime import datetime
+from urllib.parse import urlsplit
 
 import pyotp
 from flask import (Blueprint, flash, redirect, render_template, request,
@@ -141,8 +142,10 @@ def login():
                     session["pending_2fa"] = user["id"]
                     return redirect(url_for("auth.twofa"))
                 _start_session(user["id"])
-                nxt = request.args.get("next") or url_for("public.index")
-                if not nxt.startswith("/"):
+                nxt = request.args.get("next") or ""
+                if (not nxt.startswith("/") or nxt.startswith("//")
+                        or "\\" in nxt or urlsplit(nxt).scheme
+                        or urlsplit(nxt).netloc):
                     nxt = url_for("public.index")
                 return redirect(nxt)
             _record_failure(key)
