@@ -476,6 +476,28 @@
 
   // ---------------- security ----------------
   function initSecurity() {
+    $('#username-form')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target;
+      const username = f.username.value.trim();
+      if (username.length < 2 || username.length > 32) return toast('用户名需要 2-32 个字符', 'warn');
+      if (/\s/.test(username)) return toast('用户名不能包含空格', 'warn');
+      if (username === ($('#account-username')?.textContent || '').trim()) return toast('新用户名与当前用户名相同', 'warn');
+      const btn = f.querySelector('button[type=submit]');
+      btn.disabled = true;
+      try {
+        const d = await api('/admin/api/username', {json: {username, password: f.password.value}});
+        const name = d.username || username;
+        $('#account-username').textContent = name;
+        f.username.value = name;
+        f.password.value = '';
+        $$('.admin-user .avatar').forEach(el => { el.textContent = name[0].toUpperCase(); });
+        $$('.admin-user > span:last-child').forEach(el => { el.textContent = name; });
+        toast('用户名已更新');
+      } catch (err) { toast(err.message, 'error'); }
+      finally { btn.disabled = false; }
+    });
+
     $('#password-form')?.addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target;

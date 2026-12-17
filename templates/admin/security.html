@@ -4,6 +4,18 @@
 {% block heading %}安全中心{% endblock %}
 {% block content %}
 <div class="two-col">
+  <section class="panel span-all">
+    <div class="panel-head">
+      <div><h2>修改用户名</h2><p>2-32 个字符、不含空格，修改后需使用新用户名登录</p></div>
+      <span class="pill">当前账号 · <span id="account-username">{{ user.username }}</span></span>
+    </div>
+    <form id="username-form" class="account-form">
+      <label class="field"><span>新用户名</span><input name="username" value="{{ user.username }}" minlength="2" maxlength="32" autocomplete="username" required></label>
+      <label class="field"><span>当前密码</span><input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn primary" type="submit"><svg class="ic"><use href="/static/icons.svg#i-user"/></svg>保存用户名</button>
+    </form>
+  </section>
+
   <section class="panel">
     <div class="panel-head"><div><h2>修改密码</h2><p>建议使用 12 位以上、包含大小写和符号的密码</p></div></div>
     <form id="password-form" class="form-grid">

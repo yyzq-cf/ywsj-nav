@@ -249,6 +249,8 @@ button { cursor: pointer; }
 .code-block .copy-btn { margin-top: -2px; }
 
 /* Security / TOTP */
+.account-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 14px; width: 100%; }
+.account-form input { height: 38px; }
 .security-illu, .backup-illu { width: 74px; height: 74px; margin: 8px auto 12px; border-radius: 22px; display: grid; place-items: center; background: linear-gradient(135deg, #eef2ff, #ecfeff); color: #6366f1; }
 .security-illu .ic, .backup-illu .ic { width: 32px; height: 32px; }
 .totp-box { display: flex; align-items: center; gap: 15px; padding: 12px; border: 1px solid var(--line); border-radius: 13px; background: #fbfcfe; margin-bottom: 14px; }
@@ -312,6 +314,8 @@ button { cursor: pointer; }
   .span-2, .span-3 { grid-column: auto; }
   .form-grid { grid-template-columns: 1fr; }
   .form-grid .span-2, .span-2 { grid-column: auto; }
+  .account-form { grid-template-columns: 1fr; }
+  .account-form .btn { width: 100%; }
   .toggle-grid, .tip-grid { grid-template-columns: 1fr; }
   .stat-grid { gap: 10px; }
   .stat-card { padding: 14px; }

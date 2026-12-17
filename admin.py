@@ -541,6 +541,27 @@ def api_password():
     return jsonify({"code": 0})
 
 
+@admin_bp.route("/api/username", methods=["POST"])
+def api_username():
+    data = _json()
+    user = current_user()
+    username = (data.get("username") or "").strip()
+    if not 2 <= len(username) <= 32:
+        return jsonify({"code": 1, "msg": "用户名需要 2-32 个字符"}), 400
+    if re.search(r"\s", username):
+        return jsonify({"code": 1, "msg": "用户名不能包含空格"}), 400
+    if username == user["username"]:
+        return jsonify({"code": 1, "msg": "新用户名与当前用户名相同"}), 400
+    if not password_ok(user, data.get("password") or ""):
+        return jsonify({"code": 1, "msg": "当前密码不正确"}), 400
+    if query("SELECT id FROM users WHERE lower(username) = lower(?) AND id <> ?",
+             (username, user["id"]), one=True):
+        return jsonify({"code": 1, "msg": "用户名已被使用"}), 409
+    execute("UPDATE users SET username = ? WHERE id = ?", (username, user["id"]))
+    audit("security.username", f"{user['username']} -> {username}")
+    return jsonify({"code": 0, "username": username})
+
+
 @admin_bp.route("/api/totp/init", methods=["POST"])
 def api_totp_init():
     user = current_user()
