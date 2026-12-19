@@ -255,6 +255,18 @@ html[data-theme="dark"] .ic-moon { display: block; }
   position: absolute; width: 160px; height: 160px; right: -50px; top: -60px;
   background: radial-gradient(circle, var(--brand-soft), transparent 68%); pointer-events: none;
 }
+.clock-body { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.clock-main { min-width: 0; }
+.analog-clock { flex: 0 0 auto; width: 84px; height: 84px; }
+.analog-clock svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ac-face { fill: var(--surface-2); stroke: none; }
+.ac-ring { fill: none; stroke: var(--border); stroke-width: 1.5; }
+.ac-ticks line { stroke: var(--muted-2); stroke-width: 1.4; stroke-linecap: round; }
+.ac-hour { stroke: var(--text); }
+.ac-min { stroke: var(--text); opacity: .82; }
+.ac-sec { stroke: var(--brand); }
+.ac-pin { fill: var(--brand); }
+.analog-clock .ac-hour, .analog-clock .ac-min, .analog-clock .ac-sec { transform-origin: 50% 50%; transition: transform .06s linear; }
 .weather-card { padding-bottom: 14px; }
 .weather-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .weather-desc { font-size: 11.5px; color: var(--muted); }

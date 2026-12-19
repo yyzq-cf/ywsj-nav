@@ -69,6 +69,26 @@
   }
   tickClock();
 
+  /* ---------------- analog clock ---------------- */
+  (function tickAnalog() {
+    const root = $("#analog-clock");
+    if (!root) return;
+    const hh = root.querySelector(".ac-hour");
+    const mm = root.querySelector(".ac-min");
+    const ss = root.querySelector(".ac-sec");
+    const setRot = (el, deg) => { if (el) el.style.transform = `rotate(${deg}deg)`; };
+    function frame() {
+      const now = new Date();
+      const m = now.getMinutes(), h = now.getHours() % 12;
+      const s = now.getSeconds() + now.getMilliseconds() / 1000;
+      setRot(hh, (h + m / 60) * 30);
+      setRot(mm, (m + s / 60) * 6);
+      setRot(ss, s * 6);
+      requestAnimationFrame(frame);
+    }
+    frame();
+  })();
+
   /* ---------------- stopwatch ---------------- */
   const swCard = $("#stopwatch-card");
   if (swCard) {

@@ -44,6 +44,9 @@
       <div class="toggle-grid">
         <label class="switch-row"><input type="checkbox" data-setting="stats_enabled" {% if settings.stats_enabled == '1' %}checked{% endif %}><span><strong>数据统计</strong><small>收录站点 / 分类 / 点击数</small></span></label>
         <label class="switch-row"><input type="checkbox" data-setting="clock_enabled" {% if settings.clock_enabled == '1' %}checked{% endif %}><span><strong>本地时间</strong><small>时钟与农历日期</small></span></label>
+        <label class="switch-row"><input type="checkbox" data-setting="clock_analog" {% if settings.clock_analog == '1' %}checked{% endif %}><span><strong>指针时钟</strong><small>时钟卡片内显示动态指针表盘</small></span></label>
+        <label class="switch-row"><input type="checkbox" data-setting="clock_analog_seconds" {% if settings.clock_analog_seconds != '0' %}checked{% endif %}><span><strong>指针时钟秒针</strong><small>关闭后只显示时分针</small></span></label>
+        <label class="switch-row"><input type="checkbox" data-setting="home_version_show" {% if settings.home_version_show == '1' %}checked{% endif %}><span><strong>首页显示版本号</strong><small>内容底部显示当前软件版本</small></span></label>
         <label class="switch-row"><input type="checkbox" data-setting="stopwatch_enabled" {% if settings.stopwatch_enabled == '1' %}checked{% endif %}><span><strong>秒表</strong><small>游客可用，无需登录</small></span></label>
         <label class="switch-row"><input type="checkbox" data-setting="stopwatch_compact" {% if settings.stopwatch_compact == '1' %}checked{% endif %}><span><strong>秒表紧凑模式</strong><small>缩小字号，节省高度</small></span></label>
         <label class="switch-row"><input type="checkbox" data-setting="stopwatch_show_ms" {% if settings.stopwatch_show_ms != '0' %}checked{% endif %}><span><strong>显示毫秒</strong><small>显示 .00 百分秒</small></span></label>

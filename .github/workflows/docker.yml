@@ -96,3 +96,10 @@ jobs:
             --title "$TAG" \
             --generate-notes \
             || echo "Release 创建失败或已存在"
+          # 自动生成中文 Release 说明（读取自上一个 tag 以来的提交）
+          if [ -f scripts/gen-release-notes.sh ]; then
+            bash scripts/gen-release-notes.sh "$TAG" > /tmp/release-notes.md || true
+            if [ -s /tmp/release-notes.md ]; then
+              gh release edit "$TAG" --notes-file /tmp/release-notes.md || true
+            fi
+          fi

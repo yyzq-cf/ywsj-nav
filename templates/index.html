@@ -80,16 +80,40 @@
     </div>
 
     <div class="hero-side">
-      <div class="glass-card clock-card">
+      <div class="glass-card clock-card{% if settings.clock_analog == '1' %} clock-with-analog{% endif %}">
         <div class="clock-top">
           <span class="chip"><svg class="ic tiny"><use href="/static/icons.svg#i-clock"/></svg> 本地时间</span>
           <span class="clock-date" id="clock-date">--</span>
         </div>
-        <div class="clock-time" id="clock-time"><span id="clock-hm">--:--</span><span class="clock-sec" id="clock-sec">:--</span></div>
-        <div class="clock-meta">
-          <span id="clock-week">--</span>
-          <span class="dot-sep"></span>
-          <span id="clock-lunar">农历</span>
+        <div class="clock-body">
+          <div class="clock-main">
+            <div class="clock-time" id="clock-time"><span id="clock-hm">--:--</span><span class="clock-sec" id="clock-sec">:--</span></div>
+            <div class="clock-meta">
+              <span id="clock-week">--</span>
+              <span class="dot-sep"></span>
+              <span id="clock-lunar">农历</span>
+            </div>
+          </div>
+          {% if settings.clock_analog == '1' %}
+          <div class="analog-clock" id="analog-clock" role="img" aria-label="指针时钟">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="ac-face" cx="50" cy="50" r="46"/>
+              <circle class="ac-ring" cx="50" cy="50" r="46"/>
+              <g class="ac-ticks">
+                <line x1="50" y1="8" x2="50" y2="14"/><line x1="50" y1="86" x2="50" y2="92"/>
+                <line x1="8" y1="50" x2="14" y2="50"/><line x1="86" y1="50" x2="92" y2="50"/>
+                <line x1="24" y1="20" x2="27" y2="24"/><line x1="73" y1="76" x2="76" y2="80"/>
+                <line x1="76" y1="20" x2="73" y2="24"/><line x1="27" y1="76" x2="24" y2="80"/>
+              </g>
+              <line class="ac-hour" x1="50" y1="50" x2="50" y2="28" stroke-width="4.2" stroke-linecap="round"/>
+              <line class="ac-min" x1="50" y1="50" x2="50" y2="18" stroke-width="3" stroke-linecap="round"/>
+              {% if settings.clock_analog_seconds != '0' %}
+              <line class="ac-sec" x1="50" y1="56" x2="50" y2="14" stroke-width="1.6" stroke-linecap="round"/>
+              {% endif %}
+              <circle class="ac-pin" cx="50" cy="50" r="2.6"/>
+            </svg>
+          </div>
+          {% endif %}
         </div>
         <div class="clock-glow"></div>
       </div>
@@ -323,6 +347,9 @@
     <div class="content-foot">
       <span>共 {{ stats.links }} 个站点 · {{ stats.categories }} 个分类</span>
       <span>最近检测覆盖 {{ stats.checked }} 个链接</span>
+      {% if settings.home_version_show == '1' %}
+      <span class="foot-ver">版本 {{ settings.app_version or 'dev' }}</span>
+      {% endif %}
     </div>
   </section>
 </div>
