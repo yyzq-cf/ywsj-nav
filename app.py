@@ -17,6 +17,8 @@ from urllib.parse import urlparse
 from flask import (Flask, abort, g, jsonify, redirect, render_template,
                    request, session, url_for)
 
+from tvbox_seed import DEFAULT_TVBOX
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(BASE_DIR, "data"))
 DB_PATH = os.path.join(DATA_DIR, "nav.db3")
@@ -62,7 +64,7 @@ SETTING_DEFAULTS = {
         {"id": "zhihu", "name": "知乎", "url": "https://www.zhihu.com/search?type=content&q=", "icon": "/static/engines/zhihu.svg"},
         {"id": "bilibili", "name": "B站", "url": "https://search.bilibili.com/all?keyword=", "icon": "/static/engines/bilibili.svg"},
     ], ensure_ascii=False),
-    "tvbox_json": "[]",
+    "tvbox_json": json.dumps(DEFAULT_TVBOX, ensure_ascii=False),
     "health_interval": "360",
     "health_timeout": "8",
     "health_workers": "12",
