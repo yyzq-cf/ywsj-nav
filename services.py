@@ -288,7 +288,59 @@ def parse_import(raw: bytes, filename: str = "") -> dict:
     return parsed
 
 
-def import_links(parsed: dict, mode: str = "merge") -> dict:
+def _guess_category(item: dict, cats: dict) -> str | None:
+    """按域名/关键词把链接归到已存在的分类，匹配不到返回 None。"""
+    host = host_of(item.get("url") or "").lower()
+    title = (item.get("title") or "").lower()
+    desc = (item.get("description") or "").lower()
+    folder = (item.get("folder") or "").strip().lower()
+    hay = f"{host} {title} {desc}"
+
+    # 1) 分类名直接出现在域名/标题/描述里（如 分类「GitHub」匹配 github.com）
+    for name in cats:
+        key = re.sub(r"[^\w\u4e00-\u9fff]+", "", name).lower()
+        if not key or key == folder:
+            continue
+        if key in host or (len(key) >= 2 and key in hay):
+            return name
+
+    # 2) 关键词规则表：分类名 → 关键字列表（分类名可带 emoji，用前缀匹配）
+    rules = {
+        "人工智能": ["ai", "gpt", "openai", "claude", "gemini", "deepseek", "huggingface",
+                     "人工智能", "大模型", "llm", "midjourney"],
+        "云服务器": ["vps", "云服务器", "ecs", "linode", "digitalocean", "vultr",
+                     "racknerd", "bandwagon", "搬瓦工", "阿里云", "腾讯云"],
+        "代码托管": ["github", "gitlab", "gitee", "gitea", "bitbucket", "代码"],
+        "视频平台": ["bilibili", "youtube", "youku", "iqiyi", "爱奇艺", "优酷", "腾讯视频",
+                     "视频", "影视"],
+        "音乐平台": ["music", "netease", "网易云", "spotify", "qq音乐", "酷狗"],
+        "网盘合集": ["pan.", "网盘", "drive.google", "aliyundrive", "onedrive", "dropbox",
+                     "115", "quark", "夸克"],
+        "在线工具": ["tool", "工具", "convert", "format", "json", "正则", "regex"],
+        "站长工具": ["seo", "站长", "统计", "analytics", "whois", "ping", "dns"],
+        "邮箱入口": ["mail", "gmail", "outlook", "qq.com", "163.com", "邮箱"],
+        "笔记平台": ["notion", "obsidian", "语雀", "yuque", "flomo", "笔记", "印象"],
+        "购物平台": ["taobao", "淘宝", "jd.com", "京东", "拼多多", "amazon", "亚马逊"],
+        "图片素材": ["unsplash", "pexels", "pixabay", "图床", "图片", "icon"],
+        "在线翻译": ["translate", "deepl", "翻译", "fanyi"],
+        "语音合成": ["tts", "speech", "语音"],
+        "电视直播": ["tv", "直播", "iptv", "直播源"],
+    }
+    for rule_name, keys in rules.items():
+        target = next((n for n in cats if n.startswith(rule_name)), None)
+        if not target or target.lower() == folder:
+            continue
+        for k in keys:
+            # 纯 ASCII 短关键词用词边界匹配，避免 "ai" 命中 "baidu"
+            if k.isascii() and len(k) <= 3:
+                if re.search(rf"(?<![a-z0-9]){re.escape(k)}(?![a-z0-9])", hay):
+                    return target
+            elif k in hay:
+                return target
+    return None
+
+
+def import_links(parsed: dict, mode: str = "merge", auto_classify: bool = False) -> dict:
     db = get_db()
     cats = {r["name"]: r["id"] for r in query("SELECT id, name FROM categories")}
     created_cats = 0
@@ -304,9 +356,15 @@ def import_links(parsed: dict, mode: str = "merge") -> dict:
     db.commit()
 
     added = skipped = 0
+    classified = 0
     for item in parsed["links"]:
         folder = (item.get("folder") or "未分类").strip()[:60] or "未分类"
         cat_id = cats.get(folder) or cats.get("未分类") or next(iter(cats.values()), None)
+        if auto_classify:
+            guess = _guess_category(item, cats)
+            if guess:
+                cat_id = cats.get(guess) or cat_id
+                classified += 1
         if not cat_id:
             continue
         existing = db.execute("SELECT id FROM links WHERE url = ?", (item["url"],)).fetchone()
@@ -320,7 +378,8 @@ def import_links(parsed: dict, mode: str = "merge") -> dict:
              (item.get("description") or "")[:500], item.get("icon_url") or "", now_str()))
         added += 1
     db.commit()
-    return {"added": added, "skipped": skipped, "categories": created_cats}
+    return {"added": added, "skipped": skipped, "categories": created_cats,
+            "classified": classified}
 
 
 # --------------------------------------------------------------------------

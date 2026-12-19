@@ -711,7 +711,9 @@ def api_import():
         return jsonify({"code": 1, "msg": "文件超过 16MB"}), 400
     try:
         parsed = parse_import(raw, file.filename)
-        result = import_links(parsed, request.form.get("mode") or "merge")
+        auto_classify = (request.form.get("auto_classify") or "") in ("1", "on", "true")
+        result = import_links(parsed, request.form.get("mode") or "merge",
+                              auto_classify=auto_classify)
     except ValueError as exc:
         return jsonify({"code": 1, "msg": str(exc)}), 400
     except Exception as exc:

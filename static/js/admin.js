@@ -429,7 +429,7 @@
         const r = d.result || {};
         result.hidden = false;
         result.className = 'import-result success';
-        result.innerHTML = `<strong>导入完成</strong><p>新增 ${money(r.added)} 条，跳过 ${money(r.skipped)} 条，新增分类 ${money(r.categories || 0)} 个。</p><a class="btn ghost sm" href="/admin/links">查看链接</a>`;
+        result.innerHTML = `<strong>导入完成</strong><p>新增 ${money(r.added)} 条，跳过 ${money(r.skipped)} 条，新增分类 ${money(r.categories || 0)} 个${r.classified ? `，智能归类 ${money(r.classified)} 条` : ''}。</p><a class="btn ghost sm" href="/admin/links">查看链接</a>`;
         toast('导入完成');
       } catch (err) {
         result.hidden = false; result.className = 'import-result error';

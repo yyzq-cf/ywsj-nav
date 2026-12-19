@@ -17,6 +17,7 @@
       <div class="form-grid">
         <label class="field"><span>导入方式</span><select name="mode"><option value="merge">合并（跳过重复）</option><option value="replace">替换全部链接</option></select></label>
         <label class="check"><input name="create_categories" type="checkbox" checked><span><strong>自动创建分类</strong><small>书签文件夹会转为分类</small></span></label>
+        <label class="check"><input name="auto_classify" type="checkbox"><span><strong>智能归类</strong><small>按域名和关键词把链接归入已有分类（优先于文件夹）</small></span></label>
       </div>
       <button class="btn primary" id="import-submit" type="submit"><svg class="ic"><use href="/static/icons.svg#i-upload"/></svg>开始导入</button>
       <div class="import-result" id="import-result" hidden></div>
