@@ -108,6 +108,27 @@
         <div class="weather-days" id="weather-days"></div>
       </div>
       {% endif %}
+
+      {% if settings.stopwatch_enabled == '1' %}
+      <div class="glass-card stopwatch-card sw-style-{{ settings.stopwatch_style or 'glass' }}{% if settings.stopwatch_compact == '1' %} sw-compact{% endif %}"
+           id="stopwatch-card"
+           data-show-ms="{{ '1' if settings.stopwatch_show_ms != '0' else '0' }}"
+           {% if settings.stopwatch_accent %}style="--sw-accent: {{ settings.stopwatch_accent }};"{% endif %}>
+        <div class="sw-head">
+          <span class="chip"><svg class="ic tiny"><use href="/static/icons.svg#i-stopwatch"/></svg> 秒表</span>
+          <span class="sw-status" id="sw-status">就绪</span>
+        </div>
+        <div class="sw-time" id="sw-time" role="timer" aria-live="off">
+          <span id="sw-main">00:00</span><span class="sw-ms" id="sw-ms">.00</span>
+        </div>
+        <div class="sw-actions">
+          <button class="sw-btn sw-start" type="button" id="sw-start">开始</button>
+          <button class="sw-btn sw-lap" type="button" id="sw-lap" disabled>计次</button>
+          <button class="sw-btn sw-reset" type="button" id="sw-reset" disabled>清零</button>
+        </div>
+        <ol class="sw-laps" id="sw-laps" hidden></ol>
+      </div>
+      {% endif %}
     </div>
   </div>
 

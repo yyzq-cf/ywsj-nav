@@ -269,6 +269,72 @@ html[data-theme="dark"] .ic-moon { display: block; }
 .wday b { font-size: 15px; font-weight: 500; line-height: 1.2; }
 .wday i { font-style: normal; font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 
+/* --- stopwatch ------------------------------------------------------------ */
+.stopwatch-card { --sw-accent: var(--brand); position: relative; overflow: hidden; }
+.stopwatch-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--sw-accent) 18%, transparent), transparent 60%);
+}
+.sw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sw-status { font-size: 11.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.sw-status::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted-2);
+  transition: background .2s, box-shadow .2s;
+}
+.stopwatch-card.sw-running .sw-status { color: var(--sw-accent); }
+.stopwatch-card.sw-running .sw-status::before {
+  background: var(--sw-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sw-accent) 22%, transparent);
+  animation: sw-pulse 1.6s ease-in-out infinite;
+}
+@keyframes sw-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.sw-time {
+  display: flex; align-items: baseline; gap: 2px; margin-top: 6px;
+  font-size: 34px; font-weight: 750; letter-spacing: -.04em; line-height: 1.1;
+  font-variant-numeric: tabular-nums; color: var(--text);
+}
+.sw-time .sw-ms { font-size: 18px; font-weight: 650; letter-spacing: -.02em; color: var(--muted); margin-left: 2px; }
+.sw-compact .sw-time { font-size: 26px; }
+.sw-compact .sw-time .sw-ms { font-size: 14px; }
+.sw-compact .sw-actions { margin-top: 8px; }
+.sw-actions { display: flex; gap: 8px; margin-top: 11px; }
+.sw-btn {
+  flex: 1; height: 34px; border-radius: 11px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text-2); font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: transform .15s, background .2s, color .2s, border-color .2s;
+  font-family: inherit;
+}
+.sw-btn:hover:not(:disabled) { transform: translateY(-1px); background: var(--surface-solid); color: var(--text); }
+.sw-btn:active:not(:disabled) { transform: translateY(0); }
+.sw-btn:disabled { opacity: .42; cursor: not-allowed; }
+.sw-btn.sw-start {
+  flex: 1.25; border-color: transparent; color: #fff;
+  background: linear-gradient(135deg, var(--sw-accent), color-mix(in srgb, var(--sw-accent) 62%, #38bdf8));
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--sw-accent) 26%, transparent);
+}
+.sw-btn.sw-start:hover:not(:disabled) { color: #fff; filter: brightness(1.06); }
+.stopwatch-card.sw-running .sw-btn.sw-start { background: var(--surface-solid); color: var(--text); border-color: var(--border); box-shadow: none; }
+.sw-laps {
+  list-style: none; margin: 10px 0 0; padding: 0; max-height: 128px; overflow-y: auto;
+  border-top: 1px solid var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 4px;
+}
+.sw-laps li {
+  display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.sw-laps li span:first-child { color: var(--muted); }
+.sw-laps li.sw-best { color: #16a34a; }
+.sw-laps li.sw-worst { color: #e11d48; }
+.sw-style-minimal { box-shadow: none; border-color: var(--border); }
+.sw-style-minimal::after { display: none; }
+.sw-style-dark {
+  background: color-mix(in srgb, #0b1020 92%, var(--sw-accent) 8%);
+  border-color: color-mix(in srgb, #ffffff 10%, transparent);
+}
+.sw-style-dark .sw-time, .sw-style-dark .sw-btn { color: #f8fafc; }
+.sw-style-dark .sw-btn { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); }
+.sw-style-dark .sw-laps { border-color: rgba(255,255,255,.12); }
+.sw-style-dark .sw-laps li { color: #cbd5e1; }
+
 /* --- search --------------------------------------------------------------- */
 .search-shell { margin-top: 26px; }
 .search-form { max-width: 900px; margin: 0 auto; position: relative; z-index: 40; }

@@ -44,11 +44,22 @@
       <div class="toggle-grid">
         <label class="switch-row"><input type="checkbox" data-setting="stats_enabled" {% if settings.stats_enabled == '1' %}checked{% endif %}><span><strong>数据统计</strong><small>收录站点 / 分类 / 点击数</small></span></label>
         <label class="switch-row"><input type="checkbox" data-setting="clock_enabled" {% if settings.clock_enabled == '1' %}checked{% endif %}><span><strong>本地时间</strong><small>时钟与农历日期</small></span></label>
+        <label class="switch-row"><input type="checkbox" data-setting="stopwatch_enabled" {% if settings.stopwatch_enabled == '1' %}checked{% endif %}><span><strong>秒表</strong><small>游客可用，无需登录</small></span></label>
+        <label class="switch-row"><input type="checkbox" data-setting="stopwatch_compact" {% if settings.stopwatch_compact == '1' %}checked{% endif %}><span><strong>秒表紧凑模式</strong><small>缩小字号，节省高度</small></span></label>
+        <label class="switch-row"><input type="checkbox" data-setting="stopwatch_show_ms" {% if settings.stopwatch_show_ms != '0' %}checked{% endif %}><span><strong>显示毫秒</strong><small>显示 .00 百分秒</small></span></label>
         <label class="switch-row"><input type="checkbox" data-setting="weather_enabled" {% if settings.weather_enabled == '1' %}checked{% endif %}><span><strong>天气卡片</strong><small>当前城市天气</small></span></label>
         <label class="switch-row"><input type="checkbox" data-setting="slides_enabled" {% if settings.slides_enabled == '1' %}checked{% endif %}><span><strong>首页轮播</strong><small>推广位 / 公告图</small></span></label>
         <label class="switch-row"><input type="checkbox" data-setting="live2d_enabled" {% if settings.live2d_enabled == '1' %}checked{% endif %}><span><strong>Live2D 看板娘</strong><small>右下角角色</small></span></label>
       </div>
       <div class="form-grid">
+        <label class="field"><span>秒表样式</span>
+          <select data-setting="stopwatch_style">
+            <option value="glass" {% if settings.stopwatch_style == 'glass' %}selected{% endif %}>玻璃拟态（默认）</option>
+            <option value="minimal" {% if settings.stopwatch_style == 'minimal' %}selected{% endif %}>极简边框</option>
+            <option value="dark" {% if settings.stopwatch_style == 'dark' %}selected{% endif %}>深色面板</option>
+          </select>
+        </label>
+        <label class="field"><span>秒表强调色</span><input data-setting="stopwatch_accent" value="{{ settings.stopwatch_accent }}" placeholder="留空跟随主题色，如 #10b981"></label>
         <label class="field"><span>天气城市</span><input data-setting="weather_city" value="{{ settings.weather_city }}"></label>
         <label class="field"><span>天气纬度</span><input data-setting="weather_lat" value="{{ settings.weather_lat }}"></label>
         <label class="field"><span>天气经度</span><input data-setting="weather_lon" value="{{ settings.weather_lon }}"></label>

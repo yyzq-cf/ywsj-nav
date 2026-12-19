@@ -69,6 +69,90 @@
   }
   tickClock();
 
+  /* ---------------- stopwatch ---------------- */
+  const swCard = $("#stopwatch-card");
+  if (swCard) {
+    const swMain = $("#sw-main"), swMs = $("#sw-ms");
+    const swStart = $("#sw-start"), swLap = $("#sw-lap"), swReset = $("#sw-reset");
+    const swStatus = $("#sw-status"), swLaps = $("#sw-laps");
+    const showMs = swCard.dataset.showMs !== "0";
+    if (!showMs && swMs) swMs.hidden = true;
+    let swT0 = 0, swAccum = 0, swRaf = 0, swLapsData = [], swRunning = false;
+
+    const fmt = (ms) => {
+      const total = Math.max(0, Math.floor(ms));
+      const cs = Math.floor(total / 10) % 100;
+      const s = Math.floor(total / 1000) % 60;
+      const m = Math.floor(total / 60000) % 60;
+      const h = Math.floor(total / 3600000);
+      const main = (h ? String(h).padStart(2, "0") + ":" : "") +
+        String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      return { main, ms: "." + String(cs).padStart(2, "0") };
+    };
+    const paint = () => {
+      const elapsed = swAccum + (swRunning ? performance.now() - swT0 : 0);
+      const t = fmt(elapsed);
+      swMain.textContent = t.main;
+      if (showMs) swMs.textContent = t.ms;
+    };
+    const loop = () => {
+      if (!swRunning) return;
+      paint();
+      swRaf = requestAnimationFrame(loop);
+    };
+    const renderLaps = () => {
+      if (!swLapsData.length) { swLaps.hidden = true; swLaps.innerHTML = ""; return; }
+      const deltas = swLapsData.map((v, i) => v - (i ? swLapsData[i - 1] : 0));
+      const min = Math.min(...deltas), max = Math.max(...deltas);
+      swLaps.hidden = false;
+      swLaps.innerHTML = swLapsData.map((v, i) => {
+        const cls = swLapsData.length > 2 && deltas[i] === min ? "sw-best"
+          : (swLapsData.length > 2 && deltas[i] === max ? "sw-worst" : "");
+        const a = fmt(deltas[i]), b = fmt(v);
+        return `<li class="${cls}"><span>#${i + 1} · ${a.main}${showMs ? a.ms : ""}</span>` +
+          `<span>${b.main}${showMs ? b.ms : ""}</span></li>`;
+      }).join("");
+    };
+    const sync = () => {
+      swCard.classList.toggle("sw-running", swRunning);
+      swStart.textContent = swRunning ? "暂停" : (swAccum > 0 ? "继续" : "开始");
+      swLap.disabled = !swRunning;
+      swReset.disabled = swRunning || swAccum <= 0;
+      swStatus.textContent = swRunning ? "计时中" : (swAccum > 0 ? "已暂停" : "就绪");
+    };
+    swStart.addEventListener("click", () => {
+      if (swRunning) {
+        swAccum += performance.now() - swT0;
+        swRunning = false;
+        cancelAnimationFrame(swRaf);
+      } else {
+        swT0 = performance.now();
+        swRunning = true;
+        swRaf = requestAnimationFrame(loop);
+      }
+      paint(); sync();
+    });
+    swLap.addEventListener("click", () => {
+      if (!swRunning) return;
+      swLapsData.push(swAccum + (performance.now() - swT0));
+      renderLaps();
+    });
+    swReset.addEventListener("click", () => {
+      if (swRunning) return;
+      swAccum = 0; swLapsData = []; swRunning = false;
+      cancelAnimationFrame(swRaf);
+      paint(); renderLaps(); sync();
+    });
+    paint(); sync();
+    // 键盘空格控制：焦点不在输入框内时
+    document.addEventListener("keydown", (e) => {
+      if (e.code !== "Space" || e.target.closest("input, textarea, select, [contenteditable]")) return;
+      if (!swCard.offsetParent) return;
+      e.preventDefault();
+      swStart.click();
+    });
+  }
+
   /* ---------------- weather ---------------- */
   const WMO = {
     0: ["☀️", "晴"], 1: ["🌤️", "大部晴朗"], 2: ["⛅", "多云"], 3: ["☁️", "阴"],
