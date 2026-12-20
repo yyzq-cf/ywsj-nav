@@ -9,12 +9,12 @@ import time
 from datetime import datetime
 
 from flask import (Blueprint, Response, abort, jsonify, make_response, redirect,
-                   render_template, request, send_file, url_for)
+                   render_template, request, send_file, session, url_for)
 import qrcode
 import qrcode.image.svg
 
-from app import (current_user, execute, host_of, letter_of, query, safe_url,
-                 setting)
+from app import (check_csrf, current_user, execute, host_of, letter_of, now_str,
+                 query, safe_url, setting)
 from services import STATUS_LABEL, check_url, get_favicon, public_links
 from category_tree import build_category_forest, flatten_forest
 
@@ -256,6 +256,47 @@ def api_search():
                    "ORDER BY sort DESC LIMIT 6", (like, viewer)):
         cats.append(dict(r))
     return jsonify({"items": items, "categories": cats})
+
+
+@public_bp.route("/api/public/favorites")
+def api_favorites():
+    """返回当前登录用户的收藏站点 id 列表（游客返回空）。"""
+    user = current_user()
+    if not user:
+        return jsonify({"items": [], "loggedIn": False})
+    rows = query("SELECT link_id FROM favorites WHERE user_id = ? "
+                 "ORDER BY created_at DESC, link_id DESC", (user["id"],))
+    return jsonify({"items": [int(r["link_id"]) for r in rows], "loggedIn": True})
+
+
+@public_bp.route("/api/public/favorites/<int:link_id>", methods=["POST", "DELETE"])
+def api_favorite_toggle(link_id: int):
+    """收藏 / 取消收藏。收藏记录绑定账号，需登录并校验 CSRF。"""
+    user = current_user()
+    if not user:
+        return jsonify({"code": 1, "msg": "请先登录后再收藏"}), 401
+    check_csrf()
+    if request.method == "POST":
+        # 只允许收藏当前用户可见的站点（公开或自己私有）
+        row = query("SELECT l.id, l.is_private, l.owner_user_id, c.is_private AS cat_private, "
+                    "c.owner_user_id AS cat_owner FROM links l JOIN categories c "
+                    "ON c.id = l.category_id WHERE l.id = ?", (link_id,), one=True)
+        if not row:
+            return jsonify({"code": 1, "msg": "站点不存在"}), 404
+        if ((row["is_private"] and row["owner_user_id"] != user["id"]) or
+                (row["cat_private"] and row["cat_owner"] != user["id"])):
+            return jsonify({"code": 1, "msg": "站点不存在"}), 404
+        execute("INSERT OR IGNORE INTO favorites(user_id, link_id, created_at) "
+                "VALUES(?, ?, ?)", (user["id"], link_id, now_str()))
+        action, msg = "fav", "已收藏，可在左侧「我的收藏」查看"
+    else:
+        execute("DELETE FROM favorites WHERE user_id = ? AND link_id = ?",
+                (user["id"], link_id))
+        action, msg = "unfav", "已取消收藏"
+    rows = query("SELECT link_id FROM favorites WHERE user_id = ? "
+                 "ORDER BY created_at DESC, link_id DESC", (user["id"],))
+    return jsonify({"code": 0, "action": action, "msg": msg,
+                    "items": [int(r["link_id"]) for r in rows]})
 
 
 @public_bp.route("/api/public/check")

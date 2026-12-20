@@ -68,6 +68,14 @@ CREATE TABLE IF NOT EXISTS tags (
     created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS favorites (
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    link_id    INTEGER NOT NULL REFERENCES links(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, link_id)
+);
+CREATE INDEX IF NOT EXISTS idx_favorites_user ON favorites(user_id, created_at DESC);
+
 CREATE TABLE IF NOT EXISTS link_tags (
     link_id INTEGER NOT NULL REFERENCES links(id) ON DELETE CASCADE,
     tag_id  INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,

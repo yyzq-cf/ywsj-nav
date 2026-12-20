@@ -264,7 +264,7 @@
     card.dataset.search = [card.dataset.title, card.dataset.desc, card.dataset.url,
       card.dataset.host, card.dataset.tags].join(" ").toLowerCase();
   });
-  const favs = new Set(store.get("nav-favs", []).map(Number));
+  const favs = new Set();
   const recents = (store.get("nav-recent", []) || []).map(Number);
   const expandedCats = new Set(store.get("nav-expanded", []).map(String));
 
@@ -448,10 +448,41 @@
 
   /* ---------------- favorites / recents ---------------- */
   markFavs();
-  function toggleFav(id) {
-    if (favs.has(id)) { favs.delete(id); toast("已取消收藏"); }
-    else { favs.add(id); toast("已收藏，可在左侧「我的收藏」查看"); }
-    store.set("nav-favs", Array.from(favs));
+  function loadFavorites() {
+    if (!window.NAV.loggedIn) { markFavs(); return; }
+    fetch("/api/public/favorites", { headers: { "Accept": "application/json" } })
+      .then((r) => r.json())
+      .then((d) => {
+        favs.clear();
+        (d.items || []).forEach((id) => favs.add(Number(id)));
+        markFavs();
+        if (state.filter === "fav") applyFilters();
+      })
+      .catch(() => {});
+  }
+  loadFavorites();
+
+  async function toggleFav(id) {
+    if (!window.NAV.loggedIn) {
+      toast("登录后即可收藏站点并同步到账号", "err");
+      setTimeout(() => { window.location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search); }, 900);
+      return;
+    }
+    const on = favs.has(id);
+    try {
+      const resp = await fetch("/api/public/favorites/" + id, {
+        method: on ? "DELETE" : "POST",
+        headers: { "X-CSRF-Token": window.NAV.csrf, "Accept": "application/json" }
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.msg || "操作失败");
+      favs.clear();
+      (data.items || []).forEach((v) => favs.add(Number(v)));
+      toast(data.msg || (on ? "已取消收藏" : "已收藏"));
+    } catch (err) {
+      toast(err.message || "操作失败", "err");
+      return;
+    }
     markFavs();
     if (state.filter === "fav") applyFilters();
   }

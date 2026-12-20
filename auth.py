@@ -142,7 +142,7 @@ def login():
                     session["pending_2fa"] = user["id"]
                     return redirect(url_for("auth.twofa"))
                 _start_session(user["id"])
-                nxt = request.args.get("next") or ""
+                nxt = request.form.get("next") or request.args.get("next") or ""
                 if (not nxt.startswith("/") or nxt.startswith("//")
                         or "\\" in nxt or urlsplit(nxt).scheme
                         or urlsplit(nxt).netloc):
