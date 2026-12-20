@@ -10,8 +10,7 @@
   <a class="card-main" href="/go/{{ link.id }}" target="_blank" rel="noopener">
     <span class="card-icon">
       <span class="icon-letter">{{ link.letter }}</span>
-      <img src="/favicon/{{ link.id }}" alt="" loading="lazy" decoding="async"
-           onerror="this.remove()">
+      <img data-src="/favicon/{{ link.id }}" alt="" decoding="async" onerror="this.remove()">
     </span>
     <span class="card-body">
       <span class="card-title">
@@ -338,7 +337,7 @@
   <div class="promo-track">
     {% for slide in slides %}
     <a class="promo" href="{{ slide.link }}" target="_blank" rel="noopener nofollow sponsored">
-      <img src="{{ slide.image }}" alt="" loading="lazy" onerror="this.parentNode.classList.add('no-img');this.remove()">
+      <img src="{{ slide.image }}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('no-img');this.remove()">
       <span class="promo-shade"></span>
       <span class="promo-body">
         <strong>{{ slide.title }}</strong>

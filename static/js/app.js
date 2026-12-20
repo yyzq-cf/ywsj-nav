@@ -69,6 +69,24 @@
   }
   tickClock();
 
+  /* ---------------- 图标懒加载（进入视口才请求 favicon） ---------------- */
+  (function lazyIcons() {
+    const imgs = $$("img[data-src]");
+    if (!imgs.length) return;
+    const load = (img) => {
+      if (!img.dataset.src) return;
+      img.src = img.dataset.src;
+      delete img.dataset.src;
+    };
+    if (!("IntersectionObserver" in window)) { imgs.forEach(load); return; }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { load(e.target); io.unobserve(e.target); }
+      });
+    }, { rootMargin: "200px 0px" });
+    imgs.forEach((img) => io.observe(img));
+  })();
+
   /* ---------------- calculator ---------------- */
   (function initCalculator() {
     const card = $("#calc-card");
