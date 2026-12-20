@@ -233,6 +233,13 @@ button { cursor: pointer; }
 .comp-opts .switch-row.slim strong { font-size: 12px; }
 .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .comp-hint { display: block; font-size: 10.5px; color: #94a3b8; line-height: 1.5; }
+.preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.preset-row button {
+  appearance: none; border: 1px solid var(--line); background: #fbfcfe; color: #475569;
+  border-radius: 8px; padding: 5px 10px; font-size: 11.5px; cursor: pointer; transition: .16s;
+}
+.preset-row button:hover { border-color: #a5b4fc; color: #4f46e5; background: #eef2ff; }
+.preset-row button.on { border-color: #a5b4fc; background: #eef2ff; color: #4f46e5; font-weight: 600; }
 
 /* emoji 图标选择器 */
 .icon-pick { position: relative; display: flex; gap: 6px; }

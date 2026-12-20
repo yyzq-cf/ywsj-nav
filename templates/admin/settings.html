@@ -74,7 +74,14 @@
               <label class="field"><span>宽度（px）</span><input data-setting="calc_width" type="number" min="240" max="560" step="10" value="{{ settings.calc_width or 320 }}"></label>
               <label class="field"><span>高度（px）</span><input data-setting="calc_height" type="number" min="0" max="900" step="10" value="{{ settings.calc_height or 0 }}"></label>
             </div>
-            <small class="comp-hint">宽度 240–560；高度 0 = 按内容自适应，可填 300–900 固定并拉伸按键</small>
+            <div class="preset-row" data-target="calc_height">
+              <button type="button" data-val="0">自适应</button>
+              <button type="button" data-val="360">360</button>
+              <button type="button" data-val="440">440</button>
+              <button type="button" data-val="520">520</button>
+              <button type="button" data-val="620">620</button>
+            </div>
+            <small class="comp-hint">高度 0 = 按内容自适应；填数值则固定高度并把按键拉伸填满</small>
           </div>
         </div>
 
@@ -85,7 +92,14 @@
               <label class="field"><span>宽度（px）</span><input data-setting="cal_width" type="number" min="240" max="560" step="10" value="{{ settings.cal_width or 320 }}"></label>
               <label class="field"><span>高度（px）</span><input data-setting="cal_height" type="number" min="0" max="900" step="10" value="{{ settings.cal_height or 0 }}"></label>
             </div>
-            <small class="comp-hint">宽度 240–560；高度 0 = 按内容自适应，可填 300–900 固定并拉伸日期格</small>
+            <div class="preset-row" data-target="cal_height">
+              <button type="button" data-val="0">自适应</button>
+              <button type="button" data-val="360">360</button>
+              <button type="button" data-val="440">440</button>
+              <button type="button" data-val="520">520</button>
+              <button type="button" data-val="620">620</button>
+            </div>
+            <small class="comp-hint">高度 0 = 按内容自适应；填数值则固定高度并把日期格拉伸填满</small>
           </div>
         </div>
 

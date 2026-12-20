@@ -208,8 +208,8 @@ html[data-theme="dark"] .ic-moon { display: block; }
 .calc-card { width: var(--calc-w, 320px); max-width: 100%; }
 .cal-card { width: var(--cal-w, 320px); max-width: 100%; }
 .calc-card, .cal-card { display: flex; flex-direction: column; }
-.calc-card.tall { height: var(--calc-h); }
-.cal-card.tall { height: var(--cal-h); }
+.calc-card.tall { min-height: var(--calc-h); }
+.cal-card.tall { min-height: var(--cal-h); }
 .calc-card.tall .calc-pad, .cal-card.tall .cal-grid { flex: 1 1 auto; align-content: stretch; }
 .calc-card.tall .calc-pad { grid-auto-rows: minmax(0, 1fr); }
 .cal-card.tall .cal-grid { grid-template-rows: repeat(6, minmax(0, 1fr)); }

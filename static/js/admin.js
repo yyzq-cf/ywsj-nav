@@ -487,6 +487,23 @@
     const form = $('#settings-form');
     if (!form) return;
     form.addEventListener('submit', e => e.preventDefault());
+    // 高度预设按钮
+    $$('.preset-row').forEach(row => {
+      const target = $(`[data-setting="${row.dataset.target}"]`);
+      const sync = () => {
+        if (!target) return;
+        $$('button', row).forEach(b => b.classList.toggle('on', b.dataset.val === String(target.value || '0')));
+      };
+      row.addEventListener('click', e => {
+        const b = e.target.closest('button[data-val]');
+        if (!b || !target) return;
+        target.value = b.dataset.val;
+        target.closest('.setting-row')?.classList.add('dirty');
+        sync();
+      });
+      target?.addEventListener('input', sync);
+      sync();
+    });
     $$('[data-setting]', form).forEach(el => {
       el.addEventListener('input', () => el.closest('.setting-row')?.classList.add('dirty'));
       el.addEventListener('change', () => el.closest('.setting-row')?.classList.add('dirty'));
