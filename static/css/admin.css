@@ -232,6 +232,7 @@ button { cursor: pointer; }
 .comp-opts .switch-row.slim { padding: 8px 10px; background: #fbfcfe; }
 .comp-opts .switch-row.slim strong { font-size: 12px; }
 .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.comp-hint { display: block; font-size: 10.5px; color: #94a3b8; line-height: 1.5; }
 
 /* emoji 图标选择器 */
 .icon-pick { position: relative; display: flex; gap: 6px; }

@@ -45,6 +45,8 @@ SETTING_DEFAULTS = {
     "calendar_enabled": "1",
     "calc_width": "320",
     "cal_width": "320",
+    "calc_height": "0",
+    "cal_height": "0",
     "clock_analog": "1",
     "clock_analog_seconds": "1",
     "home_version_show": "1",

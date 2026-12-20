@@ -70,14 +70,22 @@
         <div class="comp-card">
           <label class="comp-head"><input type="checkbox" data-setting="calculator_enabled" {% if settings.calculator_enabled == '1' %}checked{% endif %}><span><strong>计算器</strong><small>游客可用，首页中列显示</small></span></label>
           <div class="comp-opts">
-            <label class="field"><span>宽度（px）</span><input data-setting="calc_width" type="number" min="240" max="560" step="10" value="{{ settings.calc_width or 320 }}"><small>240–560，影响中列卡片宽度</small></label>
+            <div class="field-pair">
+              <label class="field"><span>宽度（px）</span><input data-setting="calc_width" type="number" min="240" max="560" step="10" value="{{ settings.calc_width or 320 }}"></label>
+              <label class="field"><span>高度（px）</span><input data-setting="calc_height" type="number" min="0" max="900" step="10" value="{{ settings.calc_height or 0 }}"></label>
+            </div>
+            <small class="comp-hint">宽度 240–560；高度 0 = 按内容自适应，可填 300–900 固定并拉伸按键</small>
           </div>
         </div>
 
         <div class="comp-card">
           <label class="comp-head"><input type="checkbox" data-setting="calendar_enabled" {% if settings.calendar_enabled == '1' %}checked{% endif %}><span><strong>万年历</strong><small>月历与农历，游客可用</small></span></label>
           <div class="comp-opts">
-            <label class="field"><span>宽度（px）</span><input data-setting="cal_width" type="number" min="240" max="560" step="10" value="{{ settings.cal_width or 320 }}"><small>240–560，影响中列卡片宽度</small></label>
+            <div class="field-pair">
+              <label class="field"><span>宽度（px）</span><input data-setting="cal_width" type="number" min="240" max="560" step="10" value="{{ settings.cal_width or 320 }}"></label>
+              <label class="field"><span>高度（px）</span><input data-setting="cal_height" type="number" min="0" max="900" step="10" value="{{ settings.cal_height or 0 }}"></label>
+            </div>
+            <small class="comp-hint">宽度 240–560；高度 0 = 按内容自适应，可填 300–900 固定并拉伸日期格</small>
           </div>
         </div>
 

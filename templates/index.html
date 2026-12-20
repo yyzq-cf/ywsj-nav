@@ -63,7 +63,7 @@
 
 {% block content %}
 <section class="hero">
-  <div class="shell hero-grid{% if settings.calculator_enabled == '1' or settings.calendar_enabled == '1' %} has-tools{% endif %}"{% if settings.calculator_enabled == '1' or settings.calendar_enabled == '1' %} style="--calc-w: {{ settings.calc_width or 320 }}px; --cal-w: {{ settings.cal_width or 320 }}px;"{% endif %}>
+  <div class="shell hero-grid{% if settings.calculator_enabled == '1' or settings.calendar_enabled == '1' %} has-tools{% endif %}"{% if settings.calculator_enabled == '1' or settings.calendar_enabled == '1' %} style="--calc-w: {{ settings.calc_width or 320 }}px; --cal-w: {{ settings.cal_width or 320 }}px;{% if settings.calc_height and settings.calc_height != '0' %} --calc-h: {{ settings.calc_height }}px;{% endif %}{% if settings.cal_height and settings.cal_height != '0' %} --cal-h: {{ settings.cal_height }}px;{% endif %}"{% endif %}>
     <div class="hero-copy">
       <div class="eyebrow">
         <span class="live-dot"></span>
@@ -82,7 +82,7 @@
     {% if settings.calculator_enabled == '1' or settings.calendar_enabled == '1' %}
     <div class="hero-tools">
       {% if settings.calculator_enabled == '1' %}
-      <div class="glass-card calc-card" id="calc-card">
+      <div class="glass-card calc-card{% if settings.calc_height and settings.calc_height != '0' %} tall{% endif %}" id="calc-card">
         <div class="tool-head">
           <span class="chip"><svg class="ic tiny"><use href="/static/icons.svg#i-calculator"/></svg> 计算器</span>
           <span class="tool-note" id="calc-expr">&nbsp;</span>
@@ -114,7 +114,7 @@
       {% endif %}
 
       {% if settings.calendar_enabled == '1' %}
-      <div class="glass-card cal-card" id="cal-card">
+      <div class="glass-card cal-card{% if settings.cal_height and settings.cal_height != '0' %} tall{% endif %}" id="cal-card">
         <div class="tool-head">
           <span class="chip"><svg class="ic tiny"><use href="/static/icons.svg#i-calendar"/></svg> 万年历</span>
           <span class="tool-note" id="cal-lunar">&nbsp;</span>

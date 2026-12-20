@@ -35,7 +35,7 @@ SETTING_KEYS = {
     "site_footer", "site_icp", "site_url", "accent", "default_view", "default_sort",
     "weather_enabled", "weather_city", "weather_lat", "weather_lon",
     "clock_enabled", "calculator_enabled", "calendar_enabled",
-    "calc_width", "cal_width",
+    "calc_width", "cal_width", "calc_height", "cal_height",
     "clock_analog", "clock_analog_seconds", "home_version_show",
     "stopwatch_enabled", "stopwatch_style", "stopwatch_compact",
     "stopwatch_show_ms", "stopwatch_accent",
@@ -522,12 +522,15 @@ def api_settings_save():
                 json.loads(value or "[]")
             except Exception:
                 return jsonify({"code": 1, "msg": f"{key} 不是合法 JSON"}), 400
-        if key in ("calc_width", "cal_width"):
+        if key in ("calc_width", "cal_width", "calc_height", "cal_height"):
             try:
-                num = int(float(value or 320))
+                num = int(float(value or 0))
             except Exception:
-                num = 320
-            value = str(max(240, min(560, num)))
+                num = 0
+            if key.endswith("_height"):
+                value = str(max(0, min(900, num)))
+            else:
+                value = str(max(240, min(560, num)))
         save_setting(key, value)
         changed.append(key)
     audit("settings.save", ",".join(changed)[:300])
