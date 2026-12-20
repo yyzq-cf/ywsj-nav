@@ -208,12 +208,21 @@ html[data-theme="dark"] .ic-moon { display: block; }
 .calc-card { width: var(--calc-w, 320px); max-width: 100%; }
 .cal-card { width: var(--cal-w, 320px); max-width: 100%; }
 .calc-card, .cal-card { display: flex; flex-direction: column; }
-.calc-card.tall { min-height: var(--calc-h); }
-.cal-card.tall { min-height: var(--cal-h); }
-.calc-card.tall .calc-pad, .cal-card.tall .cal-grid { flex: 1 1 auto; align-content: stretch; }
-.calc-card.tall .calc-pad { grid-auto-rows: minmax(0, 1fr); }
-.cal-card.tall .cal-grid { grid-template-rows: repeat(6, minmax(0, 1fr)); }
-.cal-card.tall .cal-cell { aspect-ratio: auto; }
+/* 固定高度时：网格行按可用高度均分，字号/内边距随高度收缩，内容永不溢出 */
+.calc-card.fit { height: var(--calc-h); padding: min(18px, calc(var(--calc-h) * .05)) min(20px, calc(var(--calc-w) * .0625)); }
+.cal-card.fit { height: var(--cal-h); padding: min(18px, calc(var(--cal-h) * .05)) min(20px, calc(var(--cal-w) * .0625)); }
+.calc-card.fit .calc-pad { flex: 1 1 auto; grid-auto-rows: minmax(0, 1fr); gap: min(6px, calc(var(--calc-h) * .018)); }
+.calc-card.fit .ck { font-size: min(14px, calc(var(--calc-h) * .042)); padding: 0; border-radius: min(11px, calc(var(--calc-h) * .032)); }
+.calc-card.fit .calc-screen {
+  font-size: min(22px, calc(var(--calc-h) * .062)); margin: min(10px, calc(var(--calc-h) * .028)) 0 min(8px, calc(var(--calc-h) * .022));
+  padding: min(8px, calc(var(--calc-h) * .022)) 12px;
+}
+.calc-card.fit .tool-head .chip, .cal-card.fit .tool-head .chip { font-size: min(11.5px, calc(var(--calc-h) * .034)); }
+.cal-card.fit .cal-grid { flex: 1 1 auto; grid-template-rows: repeat(6, minmax(0, 1fr)); gap: min(2px, calc(var(--cal-h) * .006)); }
+.cal-card.fit .cal-cell { aspect-ratio: auto; font-size: min(13px, calc(var(--cal-h) * .038)); border-radius: min(10px, calc(var(--cal-h) * .028)); }
+.cal-card.fit .cal-week span { font-size: min(10.5px, calc(var(--cal-h) * .031)); padding: min(3px, calc(var(--cal-h) * .009)) 0; }
+.cal-card.fit .cal-title { font-size: min(13.5px, calc(var(--cal-h) * .04)); }
+.cal-card.fit .cal-nav { margin: min(10px, calc(var(--cal-h) * .028)) 0 min(6px, calc(var(--cal-h) * .017)); }
 .hero-copy { min-width: 0; }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 9px; padding: 6px 13px 6px 10px;

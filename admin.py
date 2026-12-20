@@ -528,7 +528,7 @@ def api_settings_save():
             except Exception:
                 num = 0
             if key.endswith("_height"):
-                value = str(max(0, min(900, num)))
+                value = str(max(180, min(900, num))) if num > 0 else "0"
             else:
                 value = str(max(240, min(560, num)))
         save_setting(key, value)

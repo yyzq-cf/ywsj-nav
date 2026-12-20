@@ -72,7 +72,7 @@
           <div class="comp-opts">
             <div class="field-pair">
               <label class="field"><span>宽度（px）</span><input data-setting="calc_width" type="number" min="240" max="560" step="10" value="{{ settings.calc_width or 320 }}"></label>
-              <label class="field"><span>高度（px）</span><input data-setting="calc_height" type="number" min="0" max="900" step="10" value="{{ settings.calc_height or 0 }}"></label>
+              <label class="field"><span>高度（px）</span><input data-setting="calc_height" type="number" min="0" max="900" step="10" value="{{ settings.calc_height or 0 }}" placeholder="0=自适应"></label>
             </div>
             <div class="preset-row" data-target="calc_height">
               <button type="button" data-val="0">自适应</button>
@@ -81,7 +81,7 @@
               <button type="button" data-val="520">520</button>
               <button type="button" data-val="620">620</button>
             </div>
-            <small class="comp-hint">高度 0 = 按内容自适应；填数值则固定高度并把按键拉伸填满</small>
+            <small class="comp-hint">高度 0 = 按内容自适应；填 180–900 则固定高度，按键自动等比缩放不裁切</small>
           </div>
         </div>
 
@@ -90,7 +90,7 @@
           <div class="comp-opts">
             <div class="field-pair">
               <label class="field"><span>宽度（px）</span><input data-setting="cal_width" type="number" min="240" max="560" step="10" value="{{ settings.cal_width or 320 }}"></label>
-              <label class="field"><span>高度（px）</span><input data-setting="cal_height" type="number" min="0" max="900" step="10" value="{{ settings.cal_height or 0 }}"></label>
+              <label class="field"><span>高度（px）</span><input data-setting="cal_height" type="number" min="0" max="900" step="10" value="{{ settings.cal_height or 0 }}" placeholder="0=自适应"></label>
             </div>
             <div class="preset-row" data-target="cal_height">
               <button type="button" data-val="0">自适应</button>
@@ -99,7 +99,7 @@
               <button type="button" data-val="520">520</button>
               <button type="button" data-val="620">620</button>
             </div>
-            <small class="comp-hint">高度 0 = 按内容自适应；填数值则固定高度并把日期格拉伸填满</small>
+            <small class="comp-hint">高度 0 = 按内容自适应；填 180–900 则固定高度，日期格自动等比缩放不裁切</small>
           </div>
         </div>
 
