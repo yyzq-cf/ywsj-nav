@@ -148,6 +148,15 @@
     let lunarFmt;
     try { lunarFmt = new Intl.DateTimeFormat("zh-CN-u-ca-chinese", { month: "long", day: "numeric" }); }
     catch (e) { lunarFmt = null; }
+    /* 节假日数据：{ "2026-01-01": {n:"元旦", o:1(休)/0(班)} } */
+    const HOL = {};
+    try {
+      const src = window.NAV_HOLIDAYS || {};
+      Object.keys(src).forEach((y) => (src[y] || []).forEach((it) => { HOL[y + "-" + it.d] = { n: it.n, o: it.o }; }));
+    } catch (e) { /* 忽略 */ }
+    const pad2 = (n) => (n < 10 ? "0" + n : "" + n);
+    const keyOf = (d) => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+    const holOf = (d) => HOL[keyOf(d)] || null;
     const lunarOf = (d) => {
       if (!lunarFmt) return "";
       try {
@@ -161,7 +170,8 @@
 
     function render() {
       const y = view.getFullYear(), m = view.getMonth();
-      title.textContent = y + " 年 " + (m + 1) + " 月";
+      if (yearSel && yearSel.value !== String(y)) yearSel.value = String(y);
+      if (monthSel && monthSel.value !== String(m)) monthSel.value = String(m);
       grid.innerHTML = "";
       const first = new Date(y, m, 1);
       const start = new Date(y, m, 1 - first.getDay());
@@ -171,15 +181,51 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "cal-cell";
-        btn.textContent = String(d.getDate());
+        const h = holOf(d);
+        const num = document.createElement("span");
+        num.className = "cal-num";
+        num.textContent = String(d.getDate());
+        btn.appendChild(num);
+        if (h) {
+          const tag = document.createElement("span");
+          tag.className = "cal-tag";
+          tag.textContent = h.o ? h.n : "班";
+          btn.appendChild(tag);
+          btn.classList.add(h.o ? "holiday" : "workday");
+          btn.title = h.n + (h.o ? " · 放假" : " · 调休上班");
+        }
         if (d.getMonth() !== m) btn.classList.add("dim");
-        if (d.getDay() === 0 || d.getDay() === 6) btn.classList.add("weekend");
+        else if (!h && (d.getDay() === 0 || d.getDay() === 6)) btn.classList.add("weekend");
         if (sameDay(d, today)) btn.classList.add("today");
         if (sameDay(d, selected)) btn.classList.add("sel");
-        btn.addEventListener("click", () => { selected = d; lunarNote.textContent = lunarOf(d); render(); });
+        btn.addEventListener("click", () => { selected = d; render(); });
         grid.appendChild(btn);
       }
-      lunarNote.textContent = lunarOf(selected);
+      lunarNote.textContent = lunarOf(selected) + (holOf(selected) ? " · " + holOf(selected).n : "");
+    }
+    /* 年份/月份下拉 */
+    const yearSel = $("#cal-year"), monthSel = $("#cal-month");
+    if (yearSel) {
+      const nowY = new Date().getFullYear();
+      const html = [];
+      for (let yy = nowY - 50; yy <= nowY + 30; yy++) html.push(`<option value="${yy}">${yy} 年</option>`);
+      yearSel.innerHTML = html.join("");
+      yearSel.addEventListener("change", () => {
+        view = new Date(Number(yearSel.value), view.getMonth(), 1);
+        selected = new Date(Number(yearSel.value), view.getMonth(), Math.min(selected.getDate(), 28));
+        render();
+      });
+    }
+    if (monthSel) {
+      const html = [];
+      for (let mm = 0; mm < 12; mm++) html.push(`<option value="${mm}">${mm + 1} 月</option>`);
+      monthSel.innerHTML = html.join("");
+      monthSel.addEventListener("change", () => {
+        const day = Math.min(selected.getDate(), 28);
+        view = new Date(view.getFullYear(), Number(monthSel.value), 1);
+        selected = new Date(view.getFullYear(), Number(monthSel.value), day);
+        render();
+      });
     }
     $("#cal-prev").addEventListener("click", () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); });
     $("#cal-next").addEventListener("click", () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); });

@@ -213,6 +213,7 @@
       version: {{ (settings.app_version or 'dev')|tojson }}
     };
   </script>
+  <script src="/static/js/holidays.js?v={{ settings.app_version }}" defer></script>
   <script src="/static/js/app.js?v={{ settings.app_version }}" defer></script>
   {% block scripts %}{% endblock %}
   {{ settings.custom_body|safe }}
