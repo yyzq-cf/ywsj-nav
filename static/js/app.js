@@ -69,6 +69,124 @@
   }
   tickClock();
 
+  /* ---------------- calculator ---------------- */
+  (function initCalculator() {
+    const card = $("#calc-card");
+    if (!card) return;
+    const screen = $("#calc-screen");
+    const expr = $("#calc-expr");
+    let cur = "0", prev = null, op = null, fresh = true;
+
+    const fmt = (n) => {
+      if (!isFinite(n)) return "错误";
+      const r = Math.round(n * 1e10) / 1e10;
+      let s = String(r);
+      if (s.includes("e")) s = r.toFixed(8).replace(/\.?0+$/, "");
+      return s;
+    };
+    const show = () => {
+      screen.textContent = cur;
+      expr.textContent = prev !== null && op ? prev + " " + { add: "+", sub: "−", mul: "×", div: "÷" }[op] : "\u00a0";
+    };
+    const apply = (a, b, o) => o === "add" ? a + b : o === "sub" ? a - b : o === "mul" ? a * b : b === 0 ? NaN : a / b;
+
+    function press(k) {
+      if (/^[0-9]$/.test(k)) {
+        cur = fresh || cur === "0" ? k : cur + k;
+        fresh = false;
+      } else if (k === "dot") {
+        if (fresh) { cur = "0."; fresh = false; }
+        else if (!cur.includes(".")) cur += ".";
+      } else if (k === "clear") {
+        cur = "0"; prev = null; op = null; fresh = true;
+      } else if (k === "back") {
+        if (!fresh) cur = cur.length > 1 ? cur.slice(0, -1) : "0";
+      } else if (k === "neg") {
+        cur = cur.startsWith("-") ? cur.slice(1) : (cur === "0" ? cur : "-" + cur);
+      } else if (k === "pct") {
+        cur = fmt(parseFloat(cur) / 100);
+        fresh = false;
+      } else if (["add", "sub", "mul", "div"].includes(k)) {
+        const val = parseFloat(cur);
+        if (prev !== null && op && !fresh) { prev = apply(parseFloat(prev), val, op); cur = fmt(prev); }
+        else prev = val;
+        op = k; fresh = true;
+      } else if (k === "eq") {
+        if (prev !== null && op) {
+          const val = parseFloat(cur);
+          const res = apply(parseFloat(prev), val, op);
+          expr.textContent = prev + " " + { add: "+", sub: "−", mul: "×", div: "÷" }[op] + " " + cur + " =";
+          cur = fmt(res); prev = null; op = null; fresh = true;
+          screen.textContent = cur;
+          return;
+        }
+      }
+      show();
+    }
+    $("#calc-pad").addEventListener("click", (e) => {
+      const btn = e.target.closest(".ck");
+      if (btn) press(btn.dataset.k);
+    });
+    card.addEventListener("keydown", (e) => {
+      const map = { "+": "add", "-": "sub", "*": "mul", "/": "div", "Enter": "eq", "=": "eq", "Escape": "clear", "Backspace": "back", "%": "pct", ".": "dot" };
+      if (/^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault(); }
+      else if (map[e.key]) { press(map[e.key]); e.preventDefault(); }
+    });
+    card.tabIndex = 0;
+    show();
+  })();
+
+  /* ---------------- calendar ---------------- */
+  (function initCalendar() {
+    const card = $("#cal-card");
+    if (!card) return;
+    const grid = $("#cal-grid"), title = $("#cal-title"), lunarNote = $("#cal-lunar");
+    const cnDay = ["", "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+      "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+      "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"];
+    let view = new Date(), selected = new Date();
+    let lunarFmt;
+    try { lunarFmt = new Intl.DateTimeFormat("zh-CN-u-ca-chinese", { month: "long", day: "numeric" }); }
+    catch (e) { lunarFmt = null; }
+    const lunarOf = (d) => {
+      if (!lunarFmt) return "";
+      try {
+        const parts = lunarFmt.formatToParts(d);
+        const m = parts.find((p) => p.type === "month"), dd = parts.find((p) => p.type === "day");
+        const day = cnDay[Number(dd ? dd.value : 0)] || (dd ? dd.value + "日" : "");
+        return "农历" + (m ? m.value : "") + day;
+      } catch (e) { return ""; }
+    };
+    const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+    function render() {
+      const y = view.getFullYear(), m = view.getMonth();
+      title.textContent = y + " 年 " + (m + 1) + " 月";
+      grid.innerHTML = "";
+      const first = new Date(y, m, 1);
+      const start = new Date(y, m, 1 - first.getDay());
+      const today = new Date();
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cal-cell";
+        btn.textContent = String(d.getDate());
+        if (d.getMonth() !== m) btn.classList.add("dim");
+        if (d.getDay() === 0 || d.getDay() === 6) btn.classList.add("weekend");
+        if (sameDay(d, today)) btn.classList.add("today");
+        if (sameDay(d, selected)) btn.classList.add("sel");
+        btn.addEventListener("click", () => { selected = d; lunarNote.textContent = lunarOf(d); render(); });
+        grid.appendChild(btn);
+      }
+      lunarNote.textContent = lunarOf(selected);
+    }
+    $("#cal-prev").addEventListener("click", () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); });
+    $("#cal-next").addEventListener("click", () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); });
+    $("#cal-today").addEventListener("click", () => { const t = new Date(); view = new Date(t.getFullYear(), t.getMonth(), 1); selected = t; render(); });
+    render();
+  })();
+
   /* ---------------- analog clock ---------------- */
   (function tickAnalog() {
     const root = $("#analog-clock");

@@ -63,7 +63,7 @@
 
 {% block content %}
 <section class="hero">
-  <div class="shell hero-grid">
+  <div class="shell hero-grid{% if settings.calculator_enabled == '1' or settings.calendar_enabled == '1' %} has-tools{% endif %}">
     <div class="hero-copy">
       <div class="eyebrow">
         <span class="live-dot"></span>
@@ -78,6 +78,59 @@
         <div class="hs"><strong>{{ stats.healthy }}</strong><span>健康链接</span></div>
       </div>
     </div>
+
+    {% if settings.calculator_enabled == '1' or settings.calendar_enabled == '1' %}
+    <div class="hero-tools">
+      {% if settings.calculator_enabled == '1' %}
+      <div class="glass-card calc-card" id="calc-card">
+        <div class="tool-head">
+          <span class="chip"><svg class="ic tiny"><use href="/static/icons.svg#i-calculator"/></svg> 计算器</span>
+          <span class="tool-note" id="calc-expr">&nbsp;</span>
+        </div>
+        <output class="calc-screen" id="calc-screen" aria-live="polite">0</output>
+        <div class="calc-pad" id="calc-pad">
+          <button type="button" class="ck fn" data-k="clear">C</button>
+          <button type="button" class="ck fn" data-k="back">⌫</button>
+          <button type="button" class="ck fn" data-k="pct">%</button>
+          <button type="button" class="ck op" data-k="div">÷</button>
+          <button type="button" class="ck" data-k="7">7</button>
+          <button type="button" class="ck" data-k="8">8</button>
+          <button type="button" class="ck" data-k="9">9</button>
+          <button type="button" class="ck op" data-k="mul">×</button>
+          <button type="button" class="ck" data-k="4">4</button>
+          <button type="button" class="ck" data-k="5">5</button>
+          <button type="button" class="ck" data-k="6">6</button>
+          <button type="button" class="ck op" data-k="sub">−</button>
+          <button type="button" class="ck" data-k="1">1</button>
+          <button type="button" class="ck" data-k="2">2</button>
+          <button type="button" class="ck" data-k="3">3</button>
+          <button type="button" class="ck op" data-k="add">+</button>
+          <button type="button" class="ck fn" data-k="neg">±</button>
+          <button type="button" class="ck" data-k="0">0</button>
+          <button type="button" class="ck" data-k="dot">.</button>
+          <button type="button" class="ck eq" data-k="eq">=</button>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if settings.calendar_enabled == '1' %}
+      <div class="glass-card cal-card" id="cal-card">
+        <div class="tool-head">
+          <span class="chip"><svg class="ic tiny"><use href="/static/icons.svg#i-calendar"/></svg> 万年历</span>
+          <span class="tool-note" id="cal-lunar">&nbsp;</span>
+        </div>
+        <div class="cal-nav">
+          <button type="button" class="cal-btn" id="cal-prev" aria-label="上个月">‹</button>
+          <span class="cal-title" id="cal-title">----年--月</span>
+          <button type="button" class="cal-btn" id="cal-next" aria-label="下个月">›</button>
+          <button type="button" class="cal-today" id="cal-today">今天</button>
+        </div>
+        <div class="cal-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
 
     <div class="hero-side">
       <div class="glass-card clock-card{% if settings.clock_analog == '1' %} clock-with-analog{% endif %}">

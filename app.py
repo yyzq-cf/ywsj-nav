@@ -41,6 +41,8 @@ SETTING_DEFAULTS = {
     "weather_lat": "39.9042",
     "weather_lon": "116.4074",
     "clock_enabled": "1",
+    "calculator_enabled": "1",
+    "calendar_enabled": "1",
     "clock_analog": "1",
     "clock_analog_seconds": "1",
     "home_version_show": "1",
