@@ -305,6 +305,49 @@
 
   // ---------------- categories ----------------
   function initCategories() {
+    /* emoji 选择面板 */
+    const EMOJI_SETS = [
+      ["常用", ["📁","⭐","🔥","🚀","💡","🎯","📌","🏷️","🔗","🌐","⚡","✨","🎁","📊","📈","🧩","🛠️","🔧","🧪","📝","📚","🗂️","💼","🎨"]],
+      ["云与服务器", ["☁️","🖥️","🗄️","🌍","🔒","🛡️","⚙️","📡","🧰","💾","🔌","🛰️","🧱","📦"]],
+      ["AI 与开发", ["🤖","🧠","🐙","💻","⌨️","🧑‍💻","📟","🔬","🧮","🐍","⚛️","🪄","🧬","🔍"]],
+      ["影音娱乐", ["🎬","🎵","🎧","📺","🎮","🍿","🎤","📻","🎹","🥁","🎼","📷","🎞️","🕹️"]],
+      ["社交与账号", ["💬","📱","✉️","👥","🧑‍🤝‍🧑","🪪","🔑","🎫","🏠","📮","🤝","🫂"]],
+      ["生活与工具", ["📅","⏰","🧭","🗺️","☀️","🌙","🌤️","🍎","☕","🛒","💰","💳","🏦","📉"]],
+      ["其他", ["❤️","💎","🌈","🎈","🎉","🏆","🥇","🔔","📢","🧲","🪶","🌱","🍀","🕊️"]],
+    ];
+    const iconInput = $('#cat-icon'), iconBtn = $('#cat-icon-btn'), iconPop = $('#cat-icon-pop');
+    if (iconPop) {
+      iconPop.innerHTML = EMOJI_SETS.map(([name, list]) =>
+        `<span class="emoji-cat">${name}</span>` + list.map(e => `<button type="button" data-emoji="${e}">${e}</button>`).join('')
+      ).join('');
+      const togglePop = (show) => {
+        const next = show === undefined ? iconPop.hidden : show;
+        iconPop.hidden = !next;
+        iconBtn?.classList.toggle('active', next);
+        if (next) {
+          const r = iconBtn.getBoundingClientRect();
+          const w = Math.min(340, window.innerWidth - 16);
+          let left = r.left;
+          if (left + w > window.innerWidth - 8) left = window.innerWidth - w - 8;
+          if (left < 8) left = 8;
+          const h = iconPop.offsetHeight || 248;
+          let top = r.bottom + 6;
+          if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
+          Object.assign(iconPop.style, {left: left + 'px', top: top + 'px'});
+        }
+      };
+      iconBtn?.addEventListener('click', (e) => { e.preventDefault(); togglePop(); });
+      iconPop.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-emoji]');
+        if (!b) return;
+        if (iconInput) iconInput.value = b.dataset.emoji;
+        togglePop(false);
+      });
+      document.addEventListener('click', (e) => {
+        if (!iconPop.hidden && !iconPop.contains(e.target) && e.target !== iconBtn && !iconBtn?.contains(e.target)) togglePop(false);
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !iconPop.hidden) togglePop(false); });
+    }
     function resetForm(c = null) {
       $('#cat-form').reset();
       $('#cat-id').value = c ? c.id : '';

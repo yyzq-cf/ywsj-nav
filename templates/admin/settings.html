@@ -40,38 +40,77 @@
     </section>
 
     <section class="panel" id="sec-home">
-      <div class="panel-head"><div><h2>首页组件</h2><p>控制首页展示哪些模块</p></div></div>
-      <div class="toggle-grid">
-        <label class="switch-row"><input type="checkbox" data-setting="stats_enabled" {% if settings.stats_enabled == '1' %}checked{% endif %}><span><strong>数据统计</strong><small>收录站点 / 分类 / 点击数</small></span></label>
-        <label class="switch-row"><input type="checkbox" data-setting="clock_enabled" {% if settings.clock_enabled == '1' %}checked{% endif %}><span><strong>本地时间</strong><small>时钟与农历日期</small></span></label>
-        <label class="switch-row"><input type="checkbox" data-setting="clock_analog" {% if settings.clock_analog == '1' %}checked{% endif %}><span><strong>指针时钟</strong><small>时钟卡片内显示动态指针表盘</small></span></label>
-        <label class="switch-row"><input type="checkbox" data-setting="clock_analog_seconds" {% if settings.clock_analog_seconds != '0' %}checked{% endif %}><span><strong>指针时钟秒针</strong><small>关闭后只显示时分针</small></span></label>
-        <label class="switch-row"><input type="checkbox" data-setting="home_version_show" {% if settings.home_version_show == '1' %}checked{% endif %}><span><strong>首页显示版本号</strong><small>内容底部显示当前软件版本</small></span></label>
-        <label class="switch-row"><input type="checkbox" data-setting="stopwatch_enabled" {% if settings.stopwatch_enabled == '1' %}checked{% endif %}><span><strong>秒表</strong><small>游客可用，无需登录</small></span></label>
-        <label class="switch-row"><input type="checkbox" data-setting="calculator_enabled" {% if settings.calculator_enabled == '1' %}checked{% endif %}><span><strong>计算器</strong><small>游客可用，首页中列显示</small></span></label>
-        <label class="switch-row"><input type="checkbox" data-setting="calendar_enabled" {% if settings.calendar_enabled == '1' %}checked{% endif %}><span><strong>万年历</strong><small>月历与农历，游客可用</small></span></label>
-        <label class="switch-row"><input type="checkbox" data-setting="stopwatch_compact" {% if settings.stopwatch_compact == '1' %}checked{% endif %}><span><strong>秒表紧凑模式</strong><small>缩小字号，节省高度</small></span></label>
-        <label class="switch-row"><input type="checkbox" data-setting="stopwatch_show_ms" {% if settings.stopwatch_show_ms != '0' %}checked{% endif %}><span><strong>显示毫秒</strong><small>显示 .00 百分秒</small></span></label>
-        <label class="switch-row"><input type="checkbox" data-setting="weather_enabled" {% if settings.weather_enabled == '1' %}checked{% endif %}><span><strong>天气卡片</strong><small>当前城市天气</small></span></label>
-        <label class="switch-row"><input type="checkbox" data-setting="slides_enabled" {% if settings.slides_enabled == '1' %}checked{% endif %}><span><strong>首页轮播</strong><small>推广位 / 公告图</small></span></label>
-        <label class="switch-row"><input type="checkbox" data-setting="live2d_enabled" {% if settings.live2d_enabled == '1' %}checked{% endif %}><span><strong>Live2D 看板娘</strong><small>右下角角色</small></span></label>
-      </div>
-      <div class="form-grid">
-        <label class="field"><span>计算器宽度</span><input data-setting="calc_width" type="number" min="240" max="560" step="10" value="{{ settings.calc_width or 320 }}"><small>单位 px，240–560，影响首页中列卡片宽度</small></label>
-        <label class="field"><span>万年历宽度</span><input data-setting="cal_width" type="number" min="240" max="560" step="10" value="{{ settings.cal_width or 320 }}"><small>单位 px，240–560，影响首页中列卡片宽度</small></label>
-        <label class="field"><span>秒表样式</span>
-          <select data-setting="stopwatch_style">
-            <option value="glass" {% if settings.stopwatch_style == 'glass' %}selected{% endif %}>玻璃拟态（默认）</option>
-            <option value="minimal" {% if settings.stopwatch_style == 'minimal' %}selected{% endif %}>极简边框</option>
-            <option value="dark" {% if settings.stopwatch_style == 'dark' %}selected{% endif %}>深色面板</option>
-          </select>
-        </label>
-        <label class="field"><span>秒表强调色</span><input data-setting="stopwatch_accent" value="{{ settings.stopwatch_accent }}" placeholder="留空跟随主题色，如 #10b981"></label>
-        <label class="field"><span>天气城市</span><input data-setting="weather_city" value="{{ settings.weather_city }}"></label>
-        <label class="field"><span>天气纬度</span><input data-setting="weather_lat" value="{{ settings.weather_lat }}"></label>
-        <label class="field"><span>天气经度</span><input data-setting="weather_lon" value="{{ settings.weather_lon }}"></label>
-        <label class="field"><span>音乐嵌入</span><input data-setting="music_embed" value="{{ settings.music_embed }}"></label>
-        <label class="field span-2"><span>轮播数据 JSON</span><textarea data-setting="slides_json" rows="3">{{ settings.slides_json }}</textarea></label>
+      <div class="panel-head"><div><h2>首页组件</h2><p>每个组件的开关与专属配置集中在一处</p></div></div>
+      <div class="comp-grid">
+
+        <div class="comp-card">
+          <label class="comp-head"><input type="checkbox" data-setting="clock_enabled" {% if settings.clock_enabled == '1' %}checked{% endif %}><span><strong>本地时间</strong><small>时钟与农历日期</small></span></label>
+          <div class="comp-opts">
+            <label class="switch-row slim"><input type="checkbox" data-setting="clock_analog" {% if settings.clock_analog == '1' %}checked{% endif %}><span><strong>指针时钟</strong><small>卡片内显示动态指针表盘</small></span></label>
+            <label class="switch-row slim"><input type="checkbox" data-setting="clock_analog_seconds" {% if settings.clock_analog_seconds != '0' %}checked{% endif %}><span><strong>指针时钟秒针</strong><small>关闭后只显示时分针</small></span></label>
+          </div>
+        </div>
+
+        <div class="comp-card">
+          <label class="comp-head"><input type="checkbox" data-setting="stopwatch_enabled" {% if settings.stopwatch_enabled == '1' %}checked{% endif %}><span><strong>秒表</strong><small>游客可用，无需登录</small></span></label>
+          <div class="comp-opts">
+            <label class="switch-row slim"><input type="checkbox" data-setting="stopwatch_compact" {% if settings.stopwatch_compact == '1' %}checked{% endif %}><span><strong>紧凑模式</strong><small>缩小字号，节省高度</small></span></label>
+            <label class="switch-row slim"><input type="checkbox" data-setting="stopwatch_show_ms" {% if settings.stopwatch_show_ms != '0' %}checked{% endif %}><span><strong>显示毫秒</strong><small>显示 .00 百分秒</small></span></label>
+            <label class="field"><span>样式</span>
+              <select data-setting="stopwatch_style">
+                <option value="glass" {% if settings.stopwatch_style == 'glass' %}selected{% endif %}>玻璃拟态（默认）</option>
+                <option value="minimal" {% if settings.stopwatch_style == 'minimal' %}selected{% endif %}>极简边框</option>
+                <option value="dark" {% if settings.stopwatch_style == 'dark' %}selected{% endif %}>深色面板</option>
+              </select>
+            </label>
+            <label class="field"><span>强调色</span><input data-setting="stopwatch_accent" value="{{ settings.stopwatch_accent }}" placeholder="留空跟随主题色，如 #10b981"></label>
+          </div>
+        </div>
+
+        <div class="comp-card">
+          <label class="comp-head"><input type="checkbox" data-setting="calculator_enabled" {% if settings.calculator_enabled == '1' %}checked{% endif %}><span><strong>计算器</strong><small>游客可用，首页中列显示</small></span></label>
+          <div class="comp-opts">
+            <label class="field"><span>宽度（px）</span><input data-setting="calc_width" type="number" min="240" max="560" step="10" value="{{ settings.calc_width or 320 }}"><small>240–560，影响中列卡片宽度</small></label>
+          </div>
+        </div>
+
+        <div class="comp-card">
+          <label class="comp-head"><input type="checkbox" data-setting="calendar_enabled" {% if settings.calendar_enabled == '1' %}checked{% endif %}><span><strong>万年历</strong><small>月历与农历，游客可用</small></span></label>
+          <div class="comp-opts">
+            <label class="field"><span>宽度（px）</span><input data-setting="cal_width" type="number" min="240" max="560" step="10" value="{{ settings.cal_width or 320 }}"><small>240–560，影响中列卡片宽度</small></label>
+          </div>
+        </div>
+
+        <div class="comp-card">
+          <label class="comp-head"><input type="checkbox" data-setting="weather_enabled" {% if settings.weather_enabled == '1' %}checked{% endif %}><span><strong>天气卡片</strong><small>当前城市天气与三日预报</small></span></label>
+          <div class="comp-opts">
+            <label class="field"><span>城市</span><input data-setting="weather_city" value="{{ settings.weather_city }}"></label>
+            <div class="field-pair">
+              <label class="field"><span>纬度</span><input data-setting="weather_lat" value="{{ settings.weather_lat }}"></label>
+              <label class="field"><span>经度</span><input data-setting="weather_lon" value="{{ settings.weather_lon }}"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="comp-card">
+          <label class="comp-head"><input type="checkbox" data-setting="slides_enabled" {% if settings.slides_enabled == '1' %}checked{% endif %}><span><strong>首页轮播</strong><small>精选推荐 / 推广位</small></span></label>
+          <div class="comp-opts">
+            <label class="field"><span>轮播数据 JSON</span><textarea data-setting="slides_json" rows="3">{{ settings.slides_json }}</textarea></label>
+          </div>
+        </div>
+
+        <div class="comp-card">
+          <label class="comp-head"><input type="checkbox" data-setting="stats_enabled" {% if settings.stats_enabled == '1' %}checked{% endif %}><span><strong>数据统计</strong><small>收录站点 / 分类 / 点击数</small></span></label>
+        </div>
+
+        <div class="comp-card">
+          <label class="comp-head"><input type="checkbox" data-setting="home_version_show" {% if settings.home_version_show == '1' %}checked{% endif %}><span><strong>首页显示版本号</strong><small>内容底部显示当前软件版本</small></span></label>
+        </div>
+
+        <div class="comp-card">
+          <label class="comp-head"><input type="checkbox" data-setting="live2d_enabled" {% if settings.live2d_enabled == '1' %}checked{% endif %}><span><strong>Live2D 看板娘</strong><small>右下角角色</small></span></label>
+        </div>
+
       </div>
     </section>
 

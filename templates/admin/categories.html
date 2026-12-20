@@ -36,7 +36,13 @@
     <form id="cat-form" class="form-grid">
       <input type="hidden" id="cat-id" name="id">
       <label class="field"><span>名称 <b>*</b></span><input id="cat-name" name="name" required maxlength="60" placeholder="例如：开发工具"></label>
-      <label class="field"><span>图标（emoji）</span><input id="cat-icon" name="icon" maxlength="8" placeholder="📁"></label>
+      <div class="field"><span>图标（emoji）</span>
+        <div class="icon-pick">
+          <input id="cat-icon" name="icon" maxlength="8" placeholder="📁" autocomplete="off" aria-label="分类图标">
+          <button type="button" class="icon-pick-btn" id="cat-icon-btn" title="选择图标" aria-label="选择图标"><svg class="ic"><use href="/static/icons.svg#i-sparkle"/></svg></button>
+          <div class="emoji-pop" id="cat-icon-pop" hidden></div>
+        </div>
+      </div>
       <label class="field"><span>主题色</span><input id="cat-color" name="color" type="color" value="#6366f1"></label>
       <label class="field"><span>排序</span><input id="cat-sort" name="sort" type="number" value="0"></label>
       <label class="field span-2"><span>描述</span><textarea id="cat-desc" name="description" rows="2" maxlength="300"></textarea></label>
