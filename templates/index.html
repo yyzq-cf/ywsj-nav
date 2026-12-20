@@ -63,7 +63,7 @@
 
 {% block content %}
 <section class="hero">
-  <div class="shell hero-grid{% if settings.calculator_enabled == '1' or settings.calendar_enabled == '1' %} has-tools{% endif %}">
+  <div class="shell hero-grid{% if settings.calculator_enabled == '1' or settings.calendar_enabled == '1' %} has-tools{% endif %}"{% if settings.calculator_enabled == '1' or settings.calendar_enabled == '1' %} style="--calc-w: {{ settings.calc_width or 320 }}px; --cal-w: {{ settings.cal_width or 320 }}px;"{% endif %}>
     <div class="hero-copy">
       <div class="eyebrow">
         <span class="live-dot"></span>

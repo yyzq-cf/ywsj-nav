@@ -57,6 +57,8 @@
         <label class="switch-row"><input type="checkbox" data-setting="live2d_enabled" {% if settings.live2d_enabled == '1' %}checked{% endif %}><span><strong>Live2D 看板娘</strong><small>右下角角色</small></span></label>
       </div>
       <div class="form-grid">
+        <label class="field"><span>计算器宽度</span><input data-setting="calc_width" type="number" min="240" max="560" step="10" value="{{ settings.calc_width or 320 }}"><small>单位 px，240–560，影响首页中列卡片宽度</small></label>
+        <label class="field"><span>万年历宽度</span><input data-setting="cal_width" type="number" min="240" max="560" step="10" value="{{ settings.cal_width or 320 }}"><small>单位 px，240–560，影响首页中列卡片宽度</small></label>
         <label class="field"><span>秒表样式</span>
           <select data-setting="stopwatch_style">
             <option value="glass" {% if settings.stopwatch_style == 'glass' %}selected{% endif %}>玻璃拟态（默认）</option>
