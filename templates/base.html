@@ -82,8 +82,8 @@
         </a>
         {% if user %}
           <a class="user-chip" href="/admin" title="进入后台">
-            <span class="avatar">{{ user.username[0]|upper }}</span>
-            <span class="user-name">{{ user.username }}</span>
+            <span class="avatar">{{ user.display_name[0]|upper }}</span>
+            <span class="user-name">{{ user.display_name }}</span>
           </a>
         {% else %}
           <a class="btn btn-ghost hide-sm" href="/login">登录</a>

@@ -57,7 +57,7 @@
         </div>
         <div class="admin-top-actions">
           {% block top_actions %}{% endblock %}
-          <span class="admin-user"><span class="avatar">{{ user.username[0]|upper }}</span><span>{{ user.username }}</span></span>
+          <span class="admin-user"><span class="avatar">{{ user.display_name[0]|upper }}</span><span>{{ user.display_name }}</span></span>
         </div>
       </header>
       <main class="admin-content">

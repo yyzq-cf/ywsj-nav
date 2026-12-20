@@ -536,6 +536,24 @@
 
   // ---------------- security ----------------
   function initSecurity() {
+    $('#nickname-form')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target;
+      const nickname = f.nickname.value.trim();
+      if (nickname.length > 24) return toast('昵称最多 24 个字符', 'warn');
+      const btn = f.querySelector('button[type=submit]');
+      btn.disabled = true;
+      try {
+        const d = await api('/admin/api/nickname', {json: {nickname}});
+        const shown = (d.nickname || '').trim() || ($('#account-login')?.textContent || '').trim();
+        f.nickname.value = d.nickname || '';
+        $$('.admin-user .avatar').forEach(el => { el.textContent = shown[0].toUpperCase(); });
+        $$('.admin-user > span:last-child').forEach(el => { el.textContent = shown; });
+        toast(d.nickname ? '昵称已更新' : '已清空昵称，将显示用户名');
+      } catch (err) { toast(err.message, 'error'); }
+      finally { btn.disabled = false; }
+    });
+
     $('#username-form')?.addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target;
@@ -548,11 +566,14 @@
       try {
         const d = await api('/admin/api/username', {json: {username, password: f.password.value}});
         const name = d.username || username;
+        const nick = ($('#nickname-form')?.nickname?.value || '').trim();
+        const shown = nick || name;
         $('#account-username').textContent = name;
+        $('#account-login').textContent = name;
         f.username.value = name;
         f.password.value = '';
-        $$('.admin-user .avatar').forEach(el => { el.textContent = name[0].toUpperCase(); });
-        $$('.admin-user > span:last-child').forEach(el => { el.textContent = name; });
+        $$('.admin-user .avatar').forEach(el => { el.textContent = shown[0].toUpperCase(); });
+        $$('.admin-user > span:last-child').forEach(el => { el.textContent = shown; });
         toast('用户名已更新');
       } catch (err) { toast(err.message, 'error'); }
       finally { btn.disabled = false; }

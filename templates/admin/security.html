@@ -6,6 +6,18 @@
 <div class="two-col">
   <section class="panel span-all">
     <div class="panel-head">
+      <div><h2>昵称</h2><p>用于前台与后台的显示名称，不影响登录</p></div>
+      <span class="pill">登录账号 · <span id="account-login">{{ user.username }}</span></span>
+    </div>
+    <form id="nickname-form" class="account-form">
+      <label class="field"><span>显示昵称</span><input name="nickname" value="{{ user.nickname or '' }}" maxlength="24" placeholder="留空则显示用户名" autocomplete="nickname"></label>
+      <span></span>
+      <button class="btn primary" type="submit"><svg class="ic"><use href="/static/icons.svg#i-user"/></svg>保存昵称</button>
+    </form>
+  </section>
+
+  <section class="panel span-all">
+    <div class="panel-head">
       <div><h2>修改用户名</h2><p>2-32 个字符、不含空格，修改后需使用新用户名登录</p></div>
       <span class="pill">当前账号 · <span id="account-username">{{ user.username }}</span></span>
     </div>

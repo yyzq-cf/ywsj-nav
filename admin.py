@@ -576,6 +576,20 @@ def api_username():
     return jsonify({"code": 0, "username": username})
 
 
+@admin_bp.route("/api/nickname", methods=["POST"])
+def api_nickname():
+    data = _json()
+    user = current_user()
+    nickname = (data.get("nickname") or "").strip()
+    if len(nickname) > 24:
+        return jsonify({"code": 1, "msg": "昵称最多 24 个字符"}), 400
+    if re.search(r"[\r\n\t]", nickname):
+        return jsonify({"code": 1, "msg": "昵称不能包含换行或制表符"}), 400
+    execute("UPDATE users SET nickname = ? WHERE id = ?", (nickname, user["id"]))
+    audit("security.nickname", f"{user['username']} -> {nickname or '(空)'}")
+    return jsonify({"code": 0, "nickname": nickname})
+
+
 @admin_bp.route("/api/totp/init", methods=["POST"])
 def api_totp_init():
     user = current_user()

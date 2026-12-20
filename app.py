@@ -123,7 +123,7 @@ def init_db() -> None:
 def _migrate_db(conn: sqlite3.Connection) -> None:
     """老库平滑升级：补 owner_user_id / role 等字段，并认领历史私有数据。"""
     wanted = {
-        "users": {"role": "TEXT NOT NULL DEFAULT 'user'"},
+        "users": {"role": "TEXT NOT NULL DEFAULT 'user'", "nickname": "TEXT NOT NULL DEFAULT ''"},
         "categories": {"owner_user_id": "INTEGER NOT NULL DEFAULT 0"},
         "links": {"owner_user_id": "INTEGER NOT NULL DEFAULT 0"},
         "api_tokens": {"user_id": "INTEGER NOT NULL DEFAULT 0"},
@@ -244,6 +244,7 @@ def current_user():
         )
         if row and not row["revoked"]:
             g.user = dict(row)
+            g.user["display_name"] = (row["nickname"] or "").strip() or row["username"]
             try:
                 last = datetime.strptime(row["last_seen"], "%Y-%m-%d %H:%M:%S")
                 if (datetime.now() - last).total_seconds() > 300:
